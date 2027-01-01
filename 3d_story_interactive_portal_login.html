@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>3D Story — Interactive Dimensional Portal Login</title>
+
+  <!-- Google Fonts: Syne, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & COSMIC STUDIO RESET
+       ========================================================================== */
+    :root {
+      --bg-obsidian: #05060a;
+      --bg-midnight: #0b0e18;
+      --gold-primary: #e8b968;
+      --gold-bright: #ffe2a8;
+      --gold-dim: rgba(232, 185, 104, 0.22);
+      --indigo-glow: rgba(94, 106, 210, 0.22);
+      --glass-bg: rgba(13, 16, 26, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-highlight: rgba(232, 185, 104, 0.35);
+      --text-main: #f5f6fa;
+      --text-muted: #9399b2;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-obsidian);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    /* ==========================================================================
+       2. ATMOSPHERIC BACKDROP, VOLUMETRIC RAYS & CANVAS PARTICLES
+       ========================================================================== */
+    .cosmos-backdrop {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 24% 32%, rgba(232, 185, 104, 0.11) 0%, transparent 46%),
+        radial-gradient(circle at 78% 68%, rgba(84, 98, 214, 0.14) 0%, transparent 52%),
+        radial-gradient(ellipse at 50% 50%, #0d101d 0%, #040508 100%);
+      z-index: 0;
+    }
+
+    /* Subtle Volumetric Light Rays */
+    .volumetric-rays {
+      position: fixed;
+      inset: -20%;
+      background: conic-gradient(
+        from 215deg at 32% 28%,
+        transparent 0deg,
+        rgba(232, 185, 104, 0.045) 18deg,
+        transparent 38deg,
+        rgba(120, 140, 255, 0.035) 62deg,
+        transparent 95deg,
+        rgba(232, 185, 104, 0.04) 130deg,
+        transparent 165deg
+      );
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 1;
+      animation: rayDrift 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes rayDrift {
+      0% {
+        transform: rotate(-4deg) scale(1);
+        opacity: 0.75;
+      }
+      100% {
+        transform: rotate(5deg) scale(1.06);
+        opacity: 1;
+      }
+    }
+
+    #particleCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       3. TOP & BOTTOM TELEMETRY HUD
+       ========================================================================== */
+    .hud-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 22px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .brand-orb {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, rgba(232, 185, 104, 0.25), rgba(232, 185, 104, 0.05));
+      border: 1px solid rgba(232, 185, 104, 0.45);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 20px rgba(232, 185, 104, 0.22);
+    }
+
+    .brand-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-main);
+    }
+
+    .brand-title span {
+      color: var(--gold-primary);
+    }
+
+    .telemetry-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(12, 15, 24, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(12px);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold-primary);
+      box-shadow: 0 0 10px var(--gold-primary);
+      animation: pulseDot 2.2s ease-in-out infinite;
+    }
+
+    @keyframes pulseDot {
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.8);
+      }
+    }
+
+    .hud-footer {
+      position: fixed;
+      bottom: 18px;
+      left: 32px;
+      right: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: rgba(147, 153, 178, 0.72);
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       4. 3D PERSPECTIVE STAGE & DIMENSIONAL STORY PORTAL
+       ========================================================================== */
+    .stage-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      perspective: 1200px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      padding: 0 6vw;
+      z-index: 10;
+      transition: transform 1.15s var(--ease-out-expo), opacity 0.9s ease;
+    }
+
+    /* Warp Zoom State on Login */
+    body.warping .stage-viewport {
+      transform: scale(2.35) translateZ(420px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Left 3D Dimensional Portal Assembly */
+    .portal-zone {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      pointer-events: none;
+    }
+
+    .portal-rig {
+      position: relative;
+      width: 480px;
+      height: 480px;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Glowing Orbital Rings */
+    .orbital-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(232, 185, 104, 0.28);
+      box-shadow:
+        0 0 40px rgba(232, 185, 104, 0.08),
+        inset 0 0 30px rgba(232, 185, 104, 0.06);
+      transform-style: preserve-3d;
+    }
+
+    .ring-1 {
+      inset: 14px;
+      border-style: dashed;
+      border-color: rgba(232, 185, 104, 0.34);
+      transform: translateZ(-40px) rotateX(64deg) rotateY(-18deg);
+      animation: spinRing1 26s linear infinite;
+    }
+
+    .ring-2 {
+      inset: 52px;
+      border: 1.5px solid rgba(130, 148, 255, 0.28);
+      transform: translateZ(25px) rotateX(-58deg) rotateY(24deg);
+      animation: spinRing2 20s linear infinite;
+    }
+
+    .ring-3 {
+      inset: 98px;
+      border: 1px solid rgba(232, 185, 104, 0.52);
+      box-shadow: 0 0 35px rgba(232, 185, 104, 0.22);
+      transform: translateZ(75px);
+    }
+
+    @keyframes spinRing1 {
+      from {
+        transform: translateZ(-40px) rotateX(64deg) rotateY(-18deg) rotateZ(0deg);
+      }
+      to {
+        transform: translateZ(-40px) rotateX(64deg) rotateY(-18deg) rotateZ(360deg);
+      }
+    }
+
+    @keyframes spinRing2 {
+      from {
+        transform: translateZ(25px) rotateX(-58deg) rotateY(24deg) rotateZ(360deg);
+      }
+      to {
+        transform: translateZ(25px) rotateX(-58deg) rotateY(24deg) rotateZ(0deg);
+      }
+    }
+
+    /* Central Luminous Portal Core */
+    .portal-core {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 210px;
+      height: 210px;
+      margin-left: -105px;
+      margin-top: -105px;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle at 38% 35%,
+        rgba(255, 232, 179, 0.42) 0%,
+        rgba(232, 185, 104, 0.16) 42%,
+        rgba(14, 18, 32, 0.9) 75%
+      );
+      border: 1px solid rgba(255, 226, 168, 0.45);
+      box-shadow:
+        0 0 70px rgba(232, 185, 104, 0.26),
+        inset 0 0 35px rgba(232, 185, 104, 0.35);
+      transform: translateZ(45px);
+      display: grid;
+      place-items: center;
+    }
+
+    .portal-core-inner {
+      text-align: center;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .portal-core-inner .chapter-tag {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      color: var(--gold-bright);
+      opacity: 0.9;
+    }
+
+    .portal-core-inner .chapter-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 42px;
+      font-weight: 800;
+      line-height: 1.05;
+      color: #ffffff;
+      text-shadow: 0 4px 24px rgba(232, 185, 104, 0.45);
+    }
+
+    /* Floating Obsidian-Gold Geometric Monoliths */
+    .monolith {
+      position: absolute;
+      background: linear-gradient(
+        145deg,
+        rgba(26, 30, 46, 0.92) 0%,
+        rgba(8, 10, 16, 0.96) 100%
+      );
+      border: 1px solid rgba(232, 185, 104, 0.38);
+      box-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 232, 179, 0.3);
+      backdrop-filter: blur(10px);
+    }
+
+    .mono-1 {
+      width: 64px;
+      height: 148px;
+      top: 44px;
+      left: 54px;
+      border-radius: 10px;
+      transform: translateZ(110px) rotate(-14deg);
+    }
+
+    .mono-2 {
+      width: 54px;
+      height: 120px;
+      bottom: 48px;
+      right: 52px;
+      border-radius: 10px;
+      transform: translateZ(135px) rotate(16deg);
+    }
+
+    .mono-3 {
+      width: 38px;
+      height: 38px;
+      top: 86px;
+      right: 78px;
+      border-radius: 8px;
+      transform: translateZ(165px) rotate(45deg);
+      border-color: rgba(255, 226, 168, 0.65);
+    }
+
+    /* Depth-Layered Floating Story Chapter Cards */
+    .story-layer-card {
+      position: absolute;
+      width: 210px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(14, 17, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.55);
+      backdrop-filter: blur(14px);
+    }
+
+    .layer-card-a {
+      bottom: 58px;
+      left: 16px;
+      transform: translateZ(150px) rotateY(14deg) rotateX(6deg);
+    }
+
+    .layer-card-b {
+      top: 48px;
+      right: 12px;
+      transform: translateZ(125px) rotateY(-16deg) rotateX(-5deg);
+    }
+
+    .story-layer-card .lc-meta {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      letter-spacing: 0.14em;
+      color: var(--gold-primary);
+      margin-bottom: 5px;
+    }
+
+    .story-layer-card .lc-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .story-layer-card .lc-sub {
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    /* Editorial Copy Under Portal on Desktop */
+    .portal-editorial {
+      position: absolute;
+      bottom: 54px;
+      left: 0;
+      max-width: 440px;
+      pointer-events: none;
+    }
+
+    .portal-editorial h1 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(28px, 3vw, 42px);
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      background: linear-gradient(180deg, #ffffff 20%, #c8bfa8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .portal-editorial p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       5. FOREGROUND GLASSMORPHIC LOGIN CARD WITH 3D TILT & SPECULAR SWEEP
+       ========================================================================== */
+    .auth-zone {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      z-index: 20;
+    }
+
+    .glass-card-wrapper {
+      width: 100%;
+      max-width: 430px;
+      perspective: 1200px;
+    }
+
+    .glass-card {
+      position: relative;
+      width: 100%;
+      padding: 36px 34px 32px;
+      border-radius: 24px;
+      background: var(--glass-bg);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.72),
+        0 0 0 1px rgba(232, 185, 104, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transform-style: preserve-3d;
+      will-change: transform;
+      overflow: hidden;
+      transition: box-shadow 0.35s ease, border-color 0.35s ease;
+    }
+
+    .glass-card:hover {
+      border-color: rgba(232, 185, 104, 0.28);
+      box-shadow:
+        0 38px 90px rgba(0, 0, 0, 0.8),
+        0 0 36px rgba(232, 185, 104, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    /* Cursor-tracking Specular Light Sweep */
+    .specular-sweep {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 20%),
+        rgba(255, 228, 173, 0.14),
+        rgba(130, 148, 255, 0.05) 40%,
+        transparent 70%
+      );
+      z-index: 1;
+      transition: opacity 0.3s ease;
+    }
+
+    /* 3D Card Flip / Morph Inner Stage */
+    .card-content {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.55s var(--ease-out-expo), opacity 0.35s ease;
+    }
+
+    .card-content.morphing-out {
+      transform: rotateY(14deg) scale(0.97);
+      opacity: 0;
+    }
+
+    /* Mode Segmented Switcher */
+    .auth-tabs {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 12px;
+      background: rgba(6, 8, 14, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 24px;
+    }
+
+    .tab-indicator {
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      height: calc(100% - 8px);
+      border-radius: 9px;
+      background: linear-gradient(135deg, rgba(232, 185, 104, 0.22), rgba(232, 185, 104, 0.09));
+      border: 1px solid rgba(232, 185, 104, 0.38);
+      transition: transform 0.4s var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .auth-tabs[data-mode='signup'] .tab-indicator {
+      transform: translateX(100%);
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      background: none;
+      border: none;
+      padding: 9px 12px;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.25s ease;
+    }
+
+    .tab-btn.active {
+      color: var(--gold-bright);
+    }
+
+    .card-header {
+      margin-bottom: 22px;
+    }
+
+    .card-header .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .card-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+
+    /* Floating Label Inputs */
+    .form-group {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .form-group.extra-field {
+      max-height: 0;
+      opacity: 0;
+      margin-bottom: 0;
+      overflow: hidden;
+      transition:
+        max-height 0.4s var(--ease-out-expo),
+        opacity 0.3s ease,
+        margin-bottom 0.4s var(--ease-out-expo);
+    }
+
+    .form-group.extra-field.visible {
+      max-height: 76px;
+      opacity: 1;
+      margin-bottom: 16px;
+    }
+
+    .field-input {
+      width: 100%;
+      height: 54px;
+      padding: 20px 44px 6px 16px;
+      border-radius: 14px;
+      background: rgba(7, 9, 16, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #ffffff;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 14.5px;
+      outline: none;
+      transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        background-color 0.25s ease;
+    }
+
+    .field-input:focus {
+      border-color: var(--gold-primary);
+      background: rgba(11, 14, 24, 0.92);
+      box-shadow: 0 0 0 3px rgba(232, 185, 104, 0.16);
+    }
+
+    .field-label {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+      transition:
+        top 0.22s var(--ease-out-expo),
+        font-size 0.22s var(--ease-out-expo),
+        color 0.22s ease;
+    }
+
+    .field-input:focus ~ .field-label,
+    .field-input:not(:placeholder-shown) ~ .field-label {
+      top: 14px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--gold-primary);
+    }
+
+    /* Show/Hide Password Eye Toggle */
+    .eye-toggle {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .eye-toggle:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .form-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 4px 2px 20px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .remember-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .remember-wrap input {
+      accent-color: var(--gold-primary);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .forgot-link {
+      color: var(--gold-primary);
+      text-decoration: none;
+      font-weight: 500;
+      transition: opacity 0.2s ease;
+    }
+
+    .forgot-link:hover {
+      opacity: 0.8;
+      text-decoration: underline;
+    }
+
+    /* Primary CTA Button: Enter the Story */
+    .btn-primary {
+      position: relative;
+      width: 100%;
+      height: 52px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 232, 179, 0.55);
+      background: linear-gradient(135deg, #f0c675 0%, #d49b42 100%);
+      color: #0b0c10;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.01em;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow:
+        0 12px 30px rgba(232, 185, 104, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition:
+        transform 0.25s var(--ease-spring),
+        box-shadow 0.25s ease,
+        filter 0.25s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow:
+        0 16px 38px rgba(232, 185, 104, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.7);
+      filter: brightness(1.04);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-primary:disabled {
+      cursor: wait;
+      opacity: 0.9;
+    }
+
+    .spinner {
+      display: none;
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(11, 12, 16, 0.25);
+      border-top-color: #0b0c10;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    .btn-primary.loading .spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Divider & OAuth Glass Buttons */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px 0 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .oauth-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .btn-oauth {
+      height: 46px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--text-main);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      cursor: pointer;
+      transition:
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        transform 0.22s ease;
+    }
+
+    .btn-oauth:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(232, 185, 104, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       6. POST-LOGIN "WELCOME BACK, STORYTELLER" 3D CHAPTER PREVIEW SCREEN
+       ========================================================================== */
+    .story-dashboard {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.92);
+      transition:
+        opacity 0.85s var(--ease-out-expo),
+        transform 0.95s var(--ease-out-expo);
+    }
+
+    body.authenticated .story-dashboard {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .welcome-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--gold-primary);
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(232, 185, 104, 0.12);
+      border: 1px solid rgba(232, 185, 104, 0.34);
+      margin-bottom: 14px;
+    }
+
+    .welcome-title {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(30px, 4.2vw, 52px);
+      text-align: center;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+      background: linear-gradient(180deg, #ffffff 15%, #e8b968 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .welcome-sub {
+      font-size: 15px;
+      color: var(--text-muted);
+      text-align: center;
+      max-width: 520px;
+      margin-bottom: 34px;
+    }
+
+    .chapters-deck {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(220px, 280px));
+      gap: 20px;
+      perspective: 1000px;
+      margin-bottom: 34px;
+    }
+
+    .chapter-preview-card {
+      padding: 22px 20px;
+      border-radius: 20px;
+      background: rgba(14, 17, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(20px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      transition:
+        transform 0.35s var(--ease-out-expo),
+        border-color 0.35s ease;
+    }
+
+    .chapter-preview-card:hover {
+      transform: translateY(-8px) rotateX(4deg);
+      border-color: rgba(232, 185, 104, 0.45);
+    }
+
+    .chapter-preview-card .cp-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--gold-primary);
+      letter-spacing: 0.14em;
+      margin-bottom: 10px;
+    }
+
+    .chapter-preview-card h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+
+    .chapter-preview-card p {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .btn-replay {
+      padding: 13px 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(232, 185, 104, 0.42);
+      color: var(--gold-bright);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 600;
+      font-size: 13.5px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      transition:
+        background-color 0.25s ease,
+        transform 0.25s ease;
+    }
+
+    .btn-replay:hover {
+      background: rgba(232, 185, 104, 0.18);
+      transform: translateY(-2px);
+    }
+
+    /* Inline Toast Message */
+    .toast-banner {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translate(-50%, -16px);
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(16, 20, 34, 0.92);
+      border: 1px solid rgba(232, 185, 104, 0.45);
+      color: var(--gold-bright);
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 60;
+      backdrop-filter: blur(14px);
+      transition: opacity 0.28s ease, transform 0.28s var(--ease-out-expo);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ==========================================================================
+       7. RESPONSIVE ADAPTATION (TABLET & MOBILE)
+       ========================================================================== */
+    @media (max-width: 980px) {
+      .stage-viewport {
+        grid-template-columns: 1fr;
+        padding: 72px 20px 44px;
+      }
+
+      .portal-zone {
+        position: fixed;
+        inset: 0;
+        opacity: 0.45;
+        transform: scale(0.76);
+      }
+
+      .portal-editorial,
+      .story-layer-card {
+        display: none;
+      }
+
+      .chapters-deck {
+        grid-template-columns: 1fr;
+        width: 100%;
+        max-width: 380px;
+        gap: 12px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .hud-header {
+        padding: 16px 18px;
+      }
+      .telemetry-pill {
+        display: none;
+      }
+      .glass-card {
+        padding: 28px 22px 24px;
+        border-radius: 20px;
+      }
+      .hud-footer {
+        left: 18px;
+        right: 18px;
+        font-size: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Cosmic Studio Backdrop & Volumetric Rays -->
+  <div class="cosmos-backdrop"></div>
+  <div class="volumetric-rays"></div>
+  <canvas id="particleCanvas"></canvas>
+
+  <!-- Toast Notification (No alert()) -->
+  <div class="toast-banner" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <!-- Top Telemetry HUD -->
+  <header class="hud-header">
+    <div class="brand-mark">
+      <div class="brand-orb" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e8b968" stroke-width="2.2">
+          <polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5 12 2" />
+          <line x1="12" y1="22" x2="12" y2="12" />
+          <polyline points="22 8.5 12 12 2 8.5" />
+        </svg>
+      </div>
+      <div class="brand-title">3D<span>STORY</span></div>
+    </div>
+
+    <div class="telemetry-pill">
+      <span class="status-dot"></span>
+      <span id="statusText">CHAPTER 01 // PORTAL READY</span>
+    </div>
+  </header>
+
+  <!-- Main Interactive 3D Stage -->
+  <main class="stage-viewport" id="stageViewport">
+    <!-- Left / Background 3D Layered Dimensional Story Portal -->
+    <section class="portal-zone" aria-hidden="true">
+      <div class="portal-rig" id="portalRig">
+        <div class="orbital-ring ring-1"></div>
+        <div class="orbital-ring ring-2"></div>
+        <div class="orbital-ring ring-3"></div>
+
+        <div class="portal-core">
+          <div class="portal-core-inner">
+            <div class="chapter-tag">CHAPTER</div>
+            <div class="chapter-num">01</div>
+          </div>
+        </div>
+
+        <!-- Floating Obsidian-Gold Geometric Monoliths -->
+        <div class="monolith mono-1"></div>
+        <div class="monolith mono-2"></div>
+        <div class="monolith mono-3"></div>
+
+        <!-- Depth-Layered Story Chapter Cards -->
+        <div class="story-layer-card layer-card-a">
+          <div class="lc-meta">SCENE 01 // Z +150</div>
+          <div class="lc-title">The Obsidian Gate</div>
+          <div class="lc-sub">Spatial chapters unfold along your focal vector.</div>
+        </div>
+
+        <div class="story-layer-card layer-card-b">
+          <div class="lc-meta">ARCHIVE // SYNCED</div>
+          <div class="lc-title">Dimensional Narrative</div>
+          <div class="lc-sub">Interactive 3D scenes &amp; real-time camera depth.</div>
+        </div>
+      </div>
+
+      <div class="portal-editorial">
+        <h1>Step inside a living 3D narrative.</h1>
+        <p>
+          Authenticate to unlock your interactive spatial chapters, saved camera keyframes, and
+          director’s studio workspace.
+        </p>
+      </div>
+    </section>
+
+    <!-- Foreground Glassmorphic Login Card -->
+    <section class="auth-zone">
+      <div class="glass-card-wrapper">
+        <div class="glass-card" id="glassCard">
+          <div class="specular-sweep" id="specularSweep"></div>
+
+          <div class="card-content" id="cardContent">
+            <!-- Sign In / Create Account Switcher -->
+            <div class="auth-tabs" id="authTabs" data-mode="signin" role="tablist">
+              <div class="tab-indicator"></div>
+              <button
+                type="button"
+                class="tab-btn active"
+                id="tabSignIn"
+                role="tab"
+                aria-selected="true"
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                class="tab-btn"
+                id="tabSignUp"
+                role="tab"
+                aria-selected="false"
+              >
+                Create Account
+              </button>
+            </div>
+
+            <div class="card-header">
+              <div class="eyebrow" id="cardEyebrow">ACCESS // PORTAL GATEWAY</div>
+              <h2 id="cardTitle">Welcome back</h2>
+            </div>
+
+            <form id="authForm" novalidate>
+              <!-- Optional Name Field (Reveals on Create Account) -->
+              <div class="form-group extra-field" id="nameFieldGroup">
+                <input
+                  type="text"
+                  id="nameInput"
+                  class="field-input"
+                  placeholder=" "
+                  autocomplete="name"
+                />
+                <label for="nameInput" class="field-label">Storyteller Name</label>
+              </div>
+
+              <!-- Email Input -->
+              <div class="form-group">
+                <input
+                  type="email"
+                  id="emailInput"
+                  class="field-input"
+                  placeholder=" "
+                  autocomplete="email"
+                  required
+                />
+                <label for="emailInput" class="field-label">Email Address</label>
+              </div>
+
+              <!-- Password Input with Show/Hide Toggle -->
+              <div class="form-group">
+                <input
+                  type="password"
+                  id="passwordInput"
+                  class="field-input"
+                  placeholder=" "
+                  autocomplete="current-password"
+                  required
+                />
+                <label for="passwordInput" class="field-label">Password</label>
+                <button
+                  type="button"
+                  class="eye-toggle"
+                  id="eyeToggle"
+                  aria-label="Toggle password visibility"
+                >
+                  <svg
+                    id="eyeIcon"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+
+              <div class="form-meta">
+                <label class="remember-wrap">
+                  <input type="checkbox" checked />
+                  <span>Keep portal active</span>
+                </label>
+                <a href="#recover" class="forgot-link" id="forgotLink">Recover key?</a>
+              </div>
+
+              <button type="submit" class="btn-primary" id="submitBtn">
+                <span class="spinner" aria-hidden="true"></span>
+                <span id="submitLabel">Enter the Story</span>
+                <svg
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                  <polyline points="12 5 19 12 12 19" />
+                </svg>
+              </button>
+            </form>
+
+            <div class="divider">or continue with</div>
+
+            <div class="oauth-grid">
+              <button type="button" class="btn-oauth" id="btnGoogle">
+                <svg width="16" height="16" viewBox="0 0 24 24">
+                  <path
+                    fill="#EA4335"
+                    d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.6 2.8C6.1 7.2 8.8 5 12 5z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M23.5 12.3c0-.8-.1-1.7-.2-2.5H12v4.8h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.8z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.2 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 13.5s.6 4.5 1.6 6.5l3.6-2.8z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.2 0-5.9-2.2-6.8-5.1l-3.6 2.8C3.5 21.4 7.4 24 12 24z"
+                  />
+                </svg>
+                <span>Google</span>
+              </button>
+
+              <button type="button" class="btn-oauth" id="btnGithub">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                  <path
+                    d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"
+                  />
+                </svg>
+                <span>GitHub</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Post-Login "Welcome back, Storyteller" 3D Chapter Preview Screen -->
+  <section class="story-dashboard" id="storyDashboard" aria-hidden="true">
+    <div class="welcome-badge">PORTAL UNLOCKED // SESSION LIVE</div>
+    <h2 class="welcome-title" id="welcomeHeading">Welcome back, Storyteller</h2>
+    <p class="welcome-sub">
+      Your dimensional workspace is calibrated. Select any chapter node below or replay the
+      entry sequence.
+    </p>
+
+    <div class="chapters-deck">
+      <article class="chapter-preview-card">
+        <div class="cp-num">CHAPTER 01 // 04:12</div>
+        <h3>The Obsidian Gate</h3>
+        <p>Volumetric camera glide through monolithic archives and golden dust fields.</p>
+      </article>
+
+      <article class="chapter-preview-card">
+        <div class="cp-num">CHAPTER 02 // 06:48</div>
+        <h3>Chronicle of Light</h3>
+        <p>Interactive parallax timeline with real-time spatial audio and shader lighting.</p>
+      </article>
+
+      <article class="chapter-preview-card">
+        <div class="cp-num">CHAPTER 03 // 09:15</div>
+        <h3>Astral Horizon</h3>
+        <p>Zero-gravity storyboard canvas synced to your studio cloud keyframes.</p>
+      </article>
+    </div>
+
+    <button type="button" class="btn-replay" id="btnReplay">
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <polyline points="1 4 1 10 7 10" />
+        <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+      </svg>
+      <span>Sign Out / Replay</span>
+    </button>
+  </section>
+
+  <!-- Bottom Live Coordinate Telemetry HUD -->
+  <footer class="hud-footer">
+    <span id="coordTelemetry">X: +0.00 // Y: +0.00 // Z: +1200PX</span>
+    <span>SPATIAL ENGINE v3.4 // 60 FPS</span>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         1. DOM REFERENCES
+         ======================================================================== */
+      const canvas = document.getElementById('particleCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const portalRig = document.getElementById('portalRig');
+      const glassCard = document.getElementById('glassCard');
+      const specularSweep = document.getElementById('specularSweep');
+      const cardContent = document.getElementById('cardContent');
+
+      const authTabs = document.getElementById('authTabs');
+      const tabSignIn = document.getElementById('tabSignIn');
+      const tabSignUp = document.getElementById('tabSignUp');
+      const cardEyebrow = document.getElementById('cardEyebrow');
+      const cardTitle = document.getElementById('cardTitle');
+      const nameFieldGroup = document.getElementById('nameFieldGroup');
+      const nameInput = document.getElementById('nameInput');
+      const emailInput = document.getElementById('emailInput');
+      const passwordInput = document.getElementById('passwordInput');
+      const eyeToggle = document.getElementById('eyeToggle');
+      const eyeIcon = document.getElementById('eyeIcon');
+      const forgotLink = document.getElementById('forgotLink');
+
+      const authForm = document.getElementById('authForm');
+      const submitBtn = document.getElementById('submitBtn');
+      const submitLabel = document.getElementById('submitLabel');
+      const btnGoogle = document.getElementById('btnGoogle');
+      const btnGithub = document.getElementById('btnGithub');
+
+      const statusText = document.getElementById('statusText');
+      const coordTelemetry = document.getElementById('coordTelemetry');
+      const storyDashboard = document.getElementById('storyDashboard');
+      const welcomeHeading = document.getElementById('welcomeHeading');
+      const btnReplay = document.getElementById('btnReplay');
+      const toastBanner = document.getElementById('toastBanner');
+
+      /* ========================================================================
+         2. TOAST NOTIFICATION HELPER
+         ======================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        toastBanner.textContent = msg;
+        toastBanner.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastBanner.classList.remove('show');
+        }, 2800);
+      }
+
+      /* ========================================================================
+         3. COSMIC PARTICLE FIELD & CURSOR TRAIL ENGINE (HTML5 CANVAS)
+         ======================================================================== */
+      let width = (canvas.width = window.innerWidth);
+      let height = (canvas.height = window.innerHeight);
+
+      window.addEventListener('resize', () => {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      });
+
+      const particles = Array.from({ length: 85 }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        z: Math.random() * 1.6 + 0.4,
+        r: Math.random() * 1.7 + 0.4,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -Math.random() * 0.28 - 0.05,
+        gold: Math.random() > 0.38
+      }));
+
+      const trailPoints = [];
+
+      /* ========================================================================
+         4. SMOOTH 3D CAMERA PARALLAX & CARD TILT PHYSICS
+         ======================================================================== */
+      let targetNormX = 0;
+      let targetNormY = 0;
+      let currentNormX = 0;
+      let currentNormY = 0;
+      let warpBoost = 1;
+
+      function updatePointer(clientX, clientY) {
+        targetNormX = (clientX / window.innerWidth) * 2 - 1;
+        targetNormY = (clientY / window.innerHeight) * 2 - 1;
+
+        // Specular light sweep on glass card
+        const rect = glassCard.getBoundingClientRect();
+        const relX = clientX - rect.left;
+        const relY = clientY - rect.top;
+        specularSweep.style.setProperty('--mx', `${relX}px`);
+        specularSweep.style.setProperty('--my', `${relY}px`);
+
+        // Add subtle golden particle trail point
+        trailPoints.push({ x: clientX, y: clientY, life: 1 });
+        if (trailPoints.length > 22) trailPoints.shift();
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        updatePointer(e.clientX, e.clientY);
+      });
+
+      function animateScene() {
+        // Smooth damping
+        currentNormX += (targetNormX - currentNormX) * 0.075;
+        currentNormY += (targetNormY - currentNormY) * 0.075;
+
+        // Apply 3D transform to Portal Rig
+        const portalRotY = currentNormX * 16;
+        const portalRotX = -currentNormY * 14;
+        const portalTx = currentNormX * 26;
+        const portalTy = currentNormY * 22;
+        portalRig.style.transform = `translate3d(${portalTx}px, ${portalTy}px, 0) rotateX(${portalRotX}deg) rotateY(${portalRotY}deg)`;
+
+        // Apply subtle 3D tilt physics to Glassmorphic Login Card
+        const cardRotY = currentNormX * 6.5;
+        const cardRotX = -currentNormY * 6.5;
+        glassCard.style.transform = `rotateX(${cardRotX}deg) rotateY(${cardRotY}deg)`;
+
+        // Update live telemetry HUD
+        const sx = (currentNormX >= 0 ? '+' : '') + currentNormX.toFixed(2);
+        const sy = (currentNormY >= 0 ? '+' : '') + currentNormY.toFixed(2);
+        const sz = Math.round(1200 - Math.abs(currentNormX * 60 + currentNormY * 60));
+        coordTelemetry.textContent = `X: ${sx} // Y: ${sy} // Z: +${sz}PX`;
+
+        // Render Canvas Dust Particles & Cursor Trail
+        ctx.clearRect(0, 0, width, height);
+
+        for (let i = 0; i < particles.length; i++) {
+          const p = particles[i];
+          p.x += p.vx * warpBoost - currentNormX * 0.35 * p.z;
+          p.y += p.vy * warpBoost - currentNormY * 0.35 * p.z;
+
+          if (p.x < -10) p.x = width + 10;
+          if (p.x > width + 10) p.x = -10;
+          if (p.y < -10) p.y = height + 10;
+          if (p.y > height + 10) p.y = -10;
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r * p.z, 0, Math.PI * 2);
+          ctx.fillStyle = p.gold
+            ? `rgba(232, 185, 104, ${0.28 * p.z})`
+            : `rgba(190, 205, 255, ${0.22 * p.z})`;
+          ctx.fill();
+        }
+
+        for (let i = trailPoints.length - 1; i >= 0; i--) {
+          const pt = trailPoints[i];
+          pt.life -= 0.045;
+          if (pt.life <= 0) {
+            trailPoints.splice(i, 1);
+            continue;
+          }
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.life * 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(232, 185, 104, ${pt.life * 0.28})`;
+          ctx.fill();
+        }
+
+        requestAnimationFrame(animateScene);
+      }
+
+      requestAnimationFrame(animateScene);
+
+      /* ========================================================================
+         5. SIGN IN / CREATE ACCOUNT 3D MORPH TOGGLE
+         ======================================================================== */
+      let authMode = 'signin';
+
+      function switchAuthMode(nextMode) {
+        if (authMode === nextMode) return;
+        authMode = nextMode;
+
+        authTabs.dataset.mode = nextMode;
+        tabSignIn.classList.toggle('active', nextMode === 'signin');
+        tabSignUp.classList.toggle('active', nextMode === 'signup');
+        tabSignIn.setAttribute('aria-selected', String(nextMode === 'signin'));
+        tabSignUp.setAttribute('aria-selected', String(nextMode === 'signup'));
+
+        cardContent.classList.add('morphing-out');
+        setTimeout(() => {
+          if (nextMode === 'signup') {
+            cardEyebrow.textContent = 'NEW ARCHIVE // INITIALIZE';
+            cardTitle.textContent = 'Create your story';
+            submitLabel.textContent = 'Begin the Story';
+            nameFieldGroup.classList.add('visible');
+            passwordInput.setAttribute('autocomplete', 'new-password');
+          } else {
+            cardEyebrow.textContent = 'ACCESS // PORTAL GATEWAY';
+            cardTitle.textContent = 'Welcome back';
+            submitLabel.textContent = 'Enter the Story';
+            nameFieldGroup.classList.remove('visible');
+            passwordInput.setAttribute('autocomplete', 'current-password');
+          }
+          cardContent.classList.remove('morphing-out');
+        }, 210);
+      }
+
+      tabSignIn.addEventListener('click', () => switchAuthMode('signin'));
+      tabSignUp.addEventListener('click', () => switchAuthMode('signup'));
+
+      /* ========================================================================
+         6. PASSWORD EYE TOGGLE & RECOVERY LINK
+         ======================================================================== */
+      eyeToggle.addEventListener('click', () => {
+        const isHidden = passwordInput.type === 'password';
+        passwordInput.type = isHidden ? 'text' : 'password';
+        eyeIcon.innerHTML = isHidden
+          ? '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>'
+          : '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+      });
+
+      forgotLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        showToast('Portal recovery key dispatched to your registered address.');
+      });
+
+      /* ========================================================================
+         7. SUBMIT FLOW -> 3D PORTAL WARP -> STORYTELLER CHAPTER PREVIEW
+         ======================================================================== */
+      function triggerPortalWarp(displayName) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('loading');
+        submitLabel.textContent = 'Opening Portal...';
+        statusText.textContent = 'WARP SEQUENCE // ENGAGED';
+
+        setTimeout(() => {
+          warpBoost = 14;
+          document.body.classList.add('warping');
+
+          setTimeout(() => {
+            warpBoost = 1.6;
+            const cleanName = displayName && displayName.trim() ? displayName.trim() : 'Storyteller';
+            welcomeHeading.textContent = `Welcome back, ${cleanName}`;
+            document.body.classList.add('authenticated');
+            storyDashboard.setAttribute('aria-hidden', 'false');
+            statusText.textContent = 'CHAPTER 01 // UNLOCKED';
+          }, 720);
+        }, 780);
+      }
+
+      authForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const emailVal = emailInput.value.trim();
+        const passVal = passwordInput.value.trim();
+
+        if (!emailVal || !emailVal.includes('@')) {
+          showToast('Please enter a valid storyteller email address.');
+          emailInput.focus();
+          return;
+        }
+        if (passVal.length < 4) {
+          showToast('Please enter your access password (min 4 characters).');
+          passwordInput.focus();
+          return;
+        }
+
+        const derivedName =
+          authMode === 'signup' && nameInput.value.trim()
+            ? nameInput.value.trim()
+            : emailVal.split('@')[0].replace(/[._-]/g, ' ');
+
+        const formattedName = derivedName.replace(/\b\w/g, (c) => c.toUpperCase());
+        triggerPortalWarp(formattedName);
+      });
+
+      btnGoogle.addEventListener('click', () => {
+        triggerPortalWarp('Storyteller');
+      });
+
+      btnGithub.addEventListener('click', () => {
+        triggerPortalWarp('Storyteller');
+      });
+
+      /* ========================================================================
+         8. SIGN OUT / REPLAY SEQUENCE
+         ======================================================================== */
+      btnReplay.addEventListener('click', () => {
+        document.body.classList.remove('authenticated');
+        storyDashboard.setAttribute('aria-hidden', 'true');
+        statusText.textContent = 'REWINDING // PORTAL GATE';
+        warpBoost = 6;
+
+        setTimeout(() => {
+          document.body.classList.remove('warping');
+          warpBoost = 1;
+          submitBtn.disabled = false;
+          submitBtn.classList.remove('loading');
+          submitLabel.textContent =
+            authMode === 'signup' ? 'Begin the Story' : 'Enter the Story';
+          statusText.textContent = 'CHAPTER 01 // PORTAL READY';
+        }, 420);
+      });
+    })();
+  </script>
+</body>
+</html>

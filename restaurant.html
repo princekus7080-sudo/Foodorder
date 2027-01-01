@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZAYKA — Browse Restaurants</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#fff;font-family:Sora,system-ui,sans-serif;min-height:100vh;padding-bottom:40px}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:1px solid #fff;outline-offset:3px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:24px 5vw;border-bottom:1px solid #ffffff24}
+nav a{color:#fff;text-decoration:none;letter-spacing:.16em;font-size:1.3rem;font-weight:200}
+.order{font-size:.75rem;letter-spacing:.18em;border:1px solid #ffffff42;padding:10px 16px}
+header{text-align:center;padding:28px 16px 12px}
+header small{letter-spacing:.2em;color:#fff9;font-size:.72rem}
+h1{font-weight:200;font-size:clamp(2rem,6vw,4rem);margin:8px 0}
+header p{color:#fff9;font-size:.85rem}
+.tools{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px 16px}
+.tools button,.tools input{background:#ffffff0d;border:0;padding:10px 16px;font-size:.8rem}
+.tools button[aria-pressed="true"]{background:#fff;color:#000}
+.belt{position:relative;width:min(1100px,96vw);height:380px;margin:20px auto;touch-action:pan-y;user-select:none;cursor:grab}
+.track{position:absolute;border-radius:999px;border:var(--w) solid #1c1c1f;box-shadow:0 0 0 1px #ffffff24,inset 0 0 0 1px #ffffff24}
+.plate{position:absolute;left:0;top:0;width:var(--p);height:var(--p);border-radius:50%;background:#f4f1ea;border:6px solid var(--c);font-size:calc(var(--p)*.45);display:grid;place-items:center}
+.plate span{transition:scale .2s}
+.plate:hover span,.plate:focus-visible span{scale:1.3}
+.center{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;pointer-events:none;padding:0 100px}
+.center b{font-weight:300;font-size:clamp(1rem,3vw,1.8rem)}
+.center small{color:#fff9;margin-top:6px}
+.legend{display:flex;justify-content:center;gap:18px;font-size:.75rem;color:#fff9;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+dialog{margin:auto;width:min(420px,92vw);background:#0c0c0e;color:#fff;border:1px solid #ffffff42;padding:24px}
+dialog::backdrop{background:#000b;backdrop-filter:blur(6px)}
+dialog h2{font-weight:300}
+dialog p{color:#fff9;font-size:.82rem;margin:6px 0 14px}
+.dish{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #ffffff24;font-size:.9rem}
+.dish button,.close{background:#ffffff1a;border:0;padding:8px 14px}
+.close{width:100%;margin-top:14px}
+@media(max-width:600px){.belt{height:260px}.center{padding:0 70px}.center small{font-size:.65rem}}
+</style>
+</head>
+<body>
+<nav><a href="food-login.html">ZAYKA</a><div class="order" aria-live="polite">ORDER: <span id="count">0</span> · ₹<span id="total">0</span></div></nav>
+<header>
+  <small>[ BROWSE RESTAURANTS ]</small>
+  <h1>Pick a plate</h1>
+  <p>Hover to stop the belt, drag to spin it, click a plate to see the menu.</p>
+</header>
+<div class="tools" id="tools">
+  <input id="search" type="search" placeholder="Search restaurant" aria-label="Search restaurant">
+  <button data-f="all" aria-pressed="true">All</button>
+  <button data-f="veg" aria-pressed="false">Pure veg</button>
+  <button data-f="fast" aria-pressed="false">Under 30 min</button>
+  <button id="pause" aria-pressed="false">Pause</button>
+</div>
+<div class="belt" id="belt">
+  <div class="track" id="track"></div>
+  <div class="center"><b id="name">Choose a restaurant</b><small id="info"></small></div>
+</div>
+<div class="legend"><span><i style="background:#2e9e6b"></i>Budget</span><span><i style="background:#e2a02b"></i>Mid range</span><span><i style="background:#c2412d"></i>Premium</span></div>
+<dialog id="box" aria-labelledby="title">
+  <h2 id="title"></h2><p id="meta"></p><div id="dishes"></div>
+  <form method="dialog"><button class="close">Close</button></form>
+</dialog>
+<script>
+// name, emoji, rating, minutes, pure veg, tier, dishes [name, price]
+const data = [
+  ["Pizza Adda","🍕",4.4,28,false,1,[["Margherita",199],["Chicken Pizza",299]]],
+  ["Biryani House","🍛",4.6,40,false,2,[["Veg Biryani",249],["Chicken Biryani",329]]],
+  ["Dosa Point","🥞",4.5,22,true,0,[["Masala Dosa",99],["Idli Sambar",70]]],
+  ["Burger Hub","🍔",4.2,25,false,0,[["Veg Burger",89],["Chicken Burger",129]]],
+  ["Wok Street","🍜",4.3,32,false,1,[["Hakka Noodles",169],["Manchurian",189]]],
+  ["Green Bowl","🥗",4.7,24,true,2,[["Paneer Salad",279],["Quinoa Bowl",349]]],
+  ["Momo Corner","🥟",4.1,18,false,0,[["Veg Momos",80],["Chicken Momos",110]]],
+  ["Sweet Story","🍰",4.8,35,true,1,[["Chocolate Cake",180],["Gulab Jamun",90]]],
+  ["Chaat Gali","🥙",4.4,20,true,0,[["Pani Puri",50],["Papdi Chaat",80]]],
+  ["Sushi Ghar","🍣",4.5,45,false,2,[["Veg Maki",399],["Salmon Nigiri",549]]],
+];
+const colors = ["#2e9e6b","#e2a02b","#c2412d"];
+const $ = id => document.getElementById(id);
+const belt = $("belt"), box = $("box");
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let offset = 0, speed = 40, velocity = 40, hover = false, paused = still, drag = null, moved = 0;
+let filter = "all", count = 0, total = 0, geo;
+
+const plates = data.map((r) => {
+  const [name, emoji, rating, mins, veg, tier] = r;
+  const el = document.createElement("button");
+  el.className = "plate";
+  el.style.setProperty("--c", colors[tier]);
+  el.setAttribute("aria-label", `${name}, rating ${rating}, ${mins} minutes`);
+  el.innerHTML = `<span aria-hidden="true">${emoji}</span>`;
+  const show = () => { hover = true; $("name").textContent = name; $("info").textContent = `★ ${rating} · ${mins} min${veg ? " · Pure veg" : ""}`; };
+  el.onpointerenter = e => { if (e.pointerType === "mouse") show(); };
+  el.onfocus = () => { if (el.matches(":focus-visible")) show(); };
+  el.onpointerleave = el.onblur = () => hover = false;
+  el.onclick = () => { if (moved < 8) open(r); };
+  belt.append(el);
+  return { el, r };
+});
+
+function open([name, emoji, rating, mins, veg, tier, dishes]) {
+  hover = false;
+  $("title").textContent = `${emoji} ${name}`;
+  $("meta").textContent = `★ ${rating} · ${mins} min delivery`;
+  $("dishes").replaceChildren(...dishes.map(([dish, price]) => {
+    const row = document.createElement("div");
+    row.className = "dish";
+    row.innerHTML = `<span>${dish} — ₹${price}</span><button type="button">Add to order</button>`;
+    row.querySelector("button").onclick = e => {
+      $("count").textContent = ++count;
+      $("total").textContent = total += price;
+      e.target.textContent = "Added ✓";
+      setTimeout(() => e.target.textContent = "Add to order", 900);
+    };
+    return row;
+  }));
+  box.showModal();
+}
+
+function measure() {
+  const W = belt.clientWidth, H = belt.clientHeight;
+  const p = W < 600 ? 54 : 88, R = (H - p) / 2, S = Math.max(0, W - p - 2 * R);
+  geo = { p, R, S, x: p / 2 + R, y: H / 2, len: 2 * S + 2 * Math.PI * R };
+  belt.style.setProperty("--p", p + "px");
+  Object.assign($("track").style, { left: "0px", top: "0px", width: W + "px", height: H + "px" });
+  $("track").style.setProperty("--w", p + "px");
+}
+
+// distance along the stadium loop -> x, y
+function point(d) {
+  const { R, S, x, y, len } = geo, arc = Math.PI * R;
+  d = ((d % len) + len) % len;
+  if (d < S) return [x + d, y - R];
+  d -= S;
+  if (d < arc) return [x + S + R * Math.sin(d / R), y - R * Math.cos(d / R)];
+  d -= arc;
+  if (d < S) return [x + S - d, y + R];
+  d -= S;
+  return [x - R * Math.sin(d / R), y + R * Math.cos(d / R)];
+}
+
+function visible() {
+  const q = $("search").value.trim().toLowerCase();
+  return plates.filter(({ el, r }) => {
+    const ok = r[0].toLowerCase().includes(q) && (filter === "all" || (filter === "veg" && r[4]) || (filter === "fast" && r[3] < 30));
+    el.style.display = ok ? "" : "none";
+    return ok;
+  });
+}
+
+let list, last = performance.now();
+function refresh() {
+  list = visible();
+  $("name").textContent = list.length ? "Choose a restaurant" : "Koi restaurant nahi mila";
+  $("info").textContent = list.length ? `${list.length} available` : "";
+}
+
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, .05); last = now;
+  if (!drag) {
+    const target = hover || paused || box.open ? 0 : speed;
+    velocity += (target - velocity) * Math.min(dt * 4, 1);
+    offset += velocity * dt;
+  }
+  list.forEach(({ el }, i) => {
+    const [x, y] = point(offset + i * geo.len / list.length);
+    el.style.transform = `translate(${x - geo.p / 2}px, ${y - geo.p / 2}px)`;
+  });
+  requestAnimationFrame(frame);
+}
+
+belt.onpointerdown = e => { drag = { x: e.clientX, t: e.timeStamp }; moved = 0; velocity = 0; };
+addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dt = Math.max(e.timeStamp - drag.t, 1) / 1000;
+  const top = e.clientY < belt.getBoundingClientRect().top + geo.y;
+  const step = top ? dx : -dx;           // bottom side of the loop runs backwards
+  offset += step; moved += Math.abs(dx);
+  velocity = Math.max(-1200, Math.min(1200, step / dt));
+  drag = { x: e.clientX, t: e.timeStamp };
+});
+addEventListener("pointerup", () => drag = null);
+addEventListener("pointercancel", () => drag = null);
+belt.onkeydown = e => {
+  const dir = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+  if (!dir || !list.length) return;
+  const i = list.findIndex(p => p.el === document.activeElement);
+  list[(i + dir + list.length) % list.length].el.focus();
+};
+
+$("tools").onclick = e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.id === "pause") { paused = !paused; b.setAttribute("aria-pressed", paused); b.textContent = paused ? "Play" : "Pause"; return; }
+  filter = b.dataset.f;
+  document.querySelectorAll("[data-f]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  refresh();
+};
+$("search").oninput = refresh;
+addEventListener("resize", measure);
+if (still) { $("pause").textContent = "Play"; $("pause").setAttribute("aria-pressed", true); }
+measure(); refresh(); requestAnimationFrame(frame);
+</script>
+</body>
+</html>

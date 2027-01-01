@@ -1,0 +1,2428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Seoul Street — Drop Build Menu &amp; Food Search</title>
+
+  <!-- Preload Section 1 Bibimbap Build Video -->
+  <link
+    rel="preload"
+    href="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184711_d059fa76-242b-4d56-897a-73776729d4f7.mp4"
+    as="video"
+    type="video/mp4"
+    crossorigin
+  />
+
+  <!-- Fonts: Gelasio (400, 500), Montserrat (500), Inter (400) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;500&family=Inter:wght@400;500&family=Montserrat:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & RESET
+       ========================================================================== */
+    :root {
+      --stage: #0c0b0b;
+      --glow: #2e2c2b;
+      --cream: #efe3cf;
+      --accent: #b9803a;
+      --muted: #958a80;
+      --btn-ink: #16120f;
+      --sauce-bg: #8a6a3c;
+      --sauce-ink: #f6ecdc;
+      --rule-nav: rgba(239, 227, 207, 0.28);
+      --rule-ctrl: rgba(239, 227, 207, 0.38);
+      --rule-sep: rgba(239, 227, 207, 0.45);
+
+      --serif: 'Gelasio', Georgia, serif;
+      --caps: 'Montserrat', Arial, sans-serif;
+      --sans: 'Inter', Arial, sans-serif;
+
+      /* Desktop proportional design unit measured on 1440 x 810 frame */
+      --u: min(calc(100vw / 1440), calc(100vh / 810));
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--stage);
+      color: var(--cream);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       2. FIXED HEADER NAV & ANIMATED TAB UNDERLINE
+       ========================================================================== */
+    header.nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      height: calc(190 * var(--u));
+      pointer-events: none;
+    }
+
+    header.nav .bar,
+    header.nav .tabs {
+      pointer-events: auto;
+    }
+
+    .bar {
+      position: absolute;
+      left: calc(38 * var(--u));
+      right: calc(38 * var(--u));
+      top: 0;
+      height: calc(100 * var(--u));
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--rule-nav);
+    }
+
+    .wordmark {
+      font-family: var(--serif);
+      font-weight: 400;
+      font-size: calc(31 * var(--u));
+      letter-spacing: 0.3em;
+      margin-left: calc(30 * var(--u));
+      white-space: nowrap;
+      color: var(--cream);
+      text-align: left;
+    }
+
+    .links {
+      position: absolute;
+      left: calc(509 * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(66 * var(--u));
+    }
+
+    .nav-link {
+      position: relative;
+      font-family: var(--caps);
+      font-weight: 500;
+      font-size: calc(16 * var(--u));
+      letter-spacing: 0.14em;
+      color: var(--cream);
+      opacity: 0.82;
+      padding: calc(8 * var(--u)) 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      opacity: 1;
+    }
+
+    .nav-link.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(-6 * var(--u));
+      height: 2px;
+      background: var(--accent);
+    }
+
+    /* Right Utility Actions: Food Search & Order Bag */
+    .bar-actions {
+      position: absolute;
+      right: calc(22 * var(--u));
+      display: flex;
+      align-items: center;
+      gap: calc(22 * var(--u));
+    }
+
+    .search-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: calc(10 * var(--u));
+      height: calc(40 * var(--u));
+      padding: 0 calc(16 * var(--u));
+      border: 1px solid var(--rule-ctrl);
+      border-radius: calc(20 * var(--u));
+      background: rgba(12, 11, 11, 0.55);
+      backdrop-filter: blur(8px);
+      font-family: var(--caps);
+      font-weight: 500;
+      font-size: calc(12.5 * var(--u));
+      letter-spacing: 0.14em;
+      color: var(--cream);
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .search-trigger:hover {
+      border-color: var(--accent);
+      background: rgba(185, 128, 58, 0.14);
+    }
+
+    .search-trigger svg {
+      width: calc(16 * var(--u));
+      height: calc(16 * var(--u));
+      flex-shrink: 0;
+    }
+
+    .search-kbd {
+      font-family: var(--sans);
+      font-size: calc(11 * var(--u));
+      letter-spacing: 0;
+      color: var(--muted);
+      padding: calc(1 * var(--u)) calc(6 * var(--u));
+      border: 1px solid rgba(239, 227, 207, 0.22);
+      border-radius: calc(4 * var(--u));
+    }
+
+    .bag-btn {
+      position: relative;
+      width: calc(36 * var(--u));
+      height: calc(38 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease;
+    }
+
+    .bag-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .bag-btn svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .bag-count {
+      position: absolute;
+      top: calc(14 * var(--u));
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--caps);
+      font-weight: 600;
+      font-size: calc(11.5 * var(--u));
+      letter-spacing: 0;
+      color: var(--cream);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    /* Dish Tabs & Sliding Gold Underline */
+    .tabs {
+      position: absolute;
+      top: calc(128 * var(--u));
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(48 * var(--u));
+    }
+
+    .tabs i {
+      display: block;
+      width: 1px;
+      height: calc(20 * var(--u));
+      background: var(--rule-sep);
+    }
+
+    .tab {
+      font-family: var(--caps);
+      font-weight: 500;
+      font-size: calc(16 * var(--u));
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      padding: calc(6 * var(--u)) calc(4 * var(--u));
+      transition: color 0.4s ease;
+    }
+
+    .tab:hover {
+      color: var(--cream);
+    }
+
+    .tab.on {
+      color: var(--cream);
+    }
+
+    .tabs .line {
+      position: absolute;
+      left: 0;
+      top: calc(40 * var(--u));
+      height: 2px;
+      width: 0;
+      background: var(--accent);
+      will-change: transform, width;
+      transition:
+        transform 0.55s cubic-bezier(0.65, 0, 0.35, 1),
+        width 0.55s cubic-bezier(0.65, 0, 0.35, 1);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       3. FULL-SCREEN SECTIONS & DROP-BUILD MEDIA LAYERS
+       ========================================================================== */
+    main.track {
+      position: fixed;
+      inset: 0;
+      will-change: transform;
+      transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    section.sec {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
+      background: var(--stage);
+    }
+
+    section.sec:nth-of-type(1) {
+      top: 0;
+    }
+
+    section.sec:nth-of-type(2) {
+      top: 100vh;
+      top: 100dvh;
+    }
+
+    section.sec:nth-of-type(3) {
+      top: 200vh;
+      top: 200dvh;
+    }
+
+    /* Ambient Warm Corner Glow */
+    section.sec::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(
+        60% 70% at 85% 15%,
+        rgba(46, 44, 43, 0.35),
+        transparent 70%
+      );
+    }
+
+    /* Top Nav Scrim Over Flames & Steam */
+    section.sec::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(12, 11, 11, 0.72) 0%,
+        rgba(12, 11, 11, 0) 26%
+      );
+    }
+
+    /* Section 2 (Dumplings) Left Scrim Behind Copy */
+    section.sec:nth-of-type(2)::after {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(12, 11, 11, 0.72) 0%,
+          rgba(12, 11, 11, 0) 26%
+        ),
+        linear-gradient(
+          90deg,
+          rgba(12, 11, 11, 0.9) 0%,
+          rgba(12, 11, 11, 0.72) 33%,
+          rgba(12, 11, 11, 0) 56%
+        );
+    }
+
+    /* Three-Layer Media Stack: Start Still -> Build Video -> Finished Plate */
+    .media {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      background: var(--stage);
+    }
+
+    .media img,
+    .media video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 50%;
+      display: block;
+    }
+
+    .media .start {
+      opacity: 1;
+      z-index: 1;
+    }
+
+    .media .vid {
+      opacity: 0;
+      z-index: 2;
+    }
+
+    .media .end {
+      opacity: 0;
+      z-index: 3;
+    }
+
+    .media.playing .vid,
+    .media.done .vid {
+      opacity: 1;
+    }
+
+    .media.done .end {
+      opacity: 1;
+    }
+
+    /* ==========================================================================
+       4. DISH COPY, STEPPER, SAUCE SELECTOR & CHEVRON
+       ========================================================================== */
+    .copy {
+      position: absolute;
+      z-index: 3;
+      left: calc(93 * var(--u));
+      width: calc(560 * var(--u));
+    }
+
+    section.sec:nth-of-type(1) .copy {
+      top: calc(232 * var(--u));
+    }
+
+    section.sec:nth-of-type(2) .copy {
+      top: calc(232 * var(--u));
+    }
+
+    section.sec:nth-of-type(3) .copy {
+      top: calc(200 * var(--u));
+    }
+
+    /* Copy Reveal Choreography */
+    .copy > * {
+      opacity: 0;
+      transition: opacity 0.35s ease-out;
+    }
+
+    section.sec.shown .copy > * {
+      opacity: 1;
+    }
+
+    section.sec.shown .copy > *:nth-child(1) {
+      transition-delay: 0s;
+    }
+
+    section.sec.shown .copy > *:nth-child(2) {
+      transition-delay: 0.05s;
+    }
+
+    section.sec.shown .copy > *:nth-child(n + 3) {
+      transition-delay: 0.09s;
+    }
+
+    .title {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: calc(82 * var(--u));
+      line-height: 1.02;
+      letter-spacing: -0.005em;
+      color: var(--cream);
+    }
+
+    .desc {
+      font-family: var(--sans);
+      font-weight: 400;
+      font-size: calc(20 * var(--u));
+      line-height: 1.45;
+      color: var(--muted);
+      margin-top: calc(26 * var(--u));
+    }
+
+    .size {
+      font-family: var(--sans);
+      font-weight: 400;
+      font-size: calc(18 * var(--u));
+      color: var(--muted);
+      margin-top: calc(22 * var(--u));
+    }
+
+    .price {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: calc(52 * var(--u));
+      line-height: 1;
+      color: var(--cream);
+      margin-top: calc(40 * var(--u));
+    }
+
+    .size + .price {
+      margin-top: calc(18 * var(--u));
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: calc(22 * var(--u));
+      margin-top: calc(42 * var(--u));
+    }
+
+    section.sec:nth-of-type(2) .row {
+      margin-top: calc(80 * var(--u));
+    }
+
+    /* Quantity Stepper (Section 1) */
+    .step {
+      width: calc(175 * var(--u));
+      height: calc(64 * var(--u));
+      border: 1px solid var(--rule-ctrl);
+      border-radius: calc(12 * var(--u));
+      padding: 0 calc(26 * var(--u));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(12, 11, 11, 0.35);
+      backdrop-filter: blur(4px);
+    }
+
+    .step button {
+      width: calc(28 * var(--u));
+      height: calc(28 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.88;
+      transition: opacity 0.2s ease, transform 0.15s ease;
+    }
+
+    .step button:hover {
+      opacity: 1;
+    }
+
+    .step button:active {
+      transform: scale(0.9);
+    }
+
+    .step button svg {
+      width: calc(18 * var(--u));
+      height: calc(18 * var(--u));
+    }
+
+    .step span {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: calc(21 * var(--u));
+      color: var(--cream);
+      min-width: 1ch;
+      text-align: center;
+    }
+
+    /* Primary Cream CTA Button */
+    .add {
+      height: calc(64 * var(--u));
+      padding: 0 calc(42 * var(--u));
+      min-width: calc(233 * var(--u));
+      border-radius: calc(12 * var(--u));
+      background: var(--cream);
+      color: var(--btn-ink);
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: calc(23 * var(--u));
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .add:hover {
+      background: #f6ecdc;
+    }
+
+    .add:active {
+      transform: scale(0.97);
+    }
+
+    /* Sauce Segmented Pill (Section 3) */
+    .opts {
+      display: flex;
+      align-items: stretch;
+      border: 1px solid var(--rule-ctrl);
+      border-radius: calc(9 * var(--u));
+      overflow: hidden;
+      width: max-content;
+      margin-top: calc(42 * var(--u));
+      background: rgba(12, 11, 11, 0.45);
+      backdrop-filter: blur(4px);
+    }
+
+    .opts button {
+      height: calc(54 * var(--u));
+      padding: 0 calc(29 * var(--u));
+      font-family: var(--sans);
+      font-weight: 400;
+      font-size: calc(17 * var(--u));
+      color: var(--cream);
+      border-left: 1px solid var(--rule-ctrl);
+      transition: background 0.25s ease, color 0.25s ease;
+      white-space: nowrap;
+    }
+
+    .opts button:first-child {
+      border-left: 0;
+    }
+
+    .opts button.on {
+      background: var(--sauce-bg);
+      color: var(--sauce-ink);
+    }
+
+    .opts + .add {
+      margin-top: calc(36 * var(--u));
+    }
+
+    /* Bottom Step Chevron */
+    .chev {
+      position: absolute;
+      z-index: 3;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: calc(80 * var(--u));
+      width: calc(34 * var(--u));
+      height: calc(20 * var(--u));
+      opacity: 0.9;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .chev:hover {
+      opacity: 1;
+      transform: translateX(-50%) translateY(3px);
+    }
+
+    .chev svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    section.sec:nth-of-type(3) .chev svg {
+      transform: rotate(180deg);
+    }
+
+    /* ==========================================================================
+       5. INTERACTIVE FOOD SEARCH MODAL & ORDER BAG / INFO DRAWERS
+       ========================================================================== */
+    .backdrop-veil {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(7, 6, 6, 0.82);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .backdrop-veil.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Food Search Modal */
+    .search-modal {
+      position: fixed;
+      top: 8vh;
+      left: 50%;
+      transform: translate(-50%, -18px) scale(0.98);
+      width: min(92vw, 760px);
+      max-height: 82vh;
+      z-index: 60;
+      background: #12100f;
+      border: 1px solid rgba(239, 227, 207, 0.24);
+      border-radius: 16px;
+      box-shadow: 0 32px 90px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 0;
+      pointer-events: none;
+      transition:
+        opacity 0.28s ease,
+        transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .search-modal.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    .search-head {
+      padding: 20px 24px;
+      border-bottom: 1px solid rgba(239, 227, 207, 0.16);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .search-head svg {
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .search-input {
+      flex: 1;
+      background: transparent;
+      border: 0;
+      outline: none;
+      font-family: var(--serif);
+      font-size: 21px;
+      color: var(--cream);
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .clear-search-btn {
+      font-family: var(--caps);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      padding: 6px 10px;
+      border: 1px solid rgba(239, 227, 207, 0.2);
+      border-radius: 6px;
+    }
+
+    .clear-search-btn:hover {
+      color: var(--cream);
+      border-color: var(--cream);
+    }
+
+    .close-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .close-icon-btn:hover {
+      color: var(--cream);
+      background: rgba(239, 227, 207, 0.08);
+    }
+
+    .filter-strip {
+      padding: 12px 24px;
+      border-bottom: 1px solid rgba(239, 227, 207, 0.12);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .filter-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(239, 227, 207, 0.24);
+      font-family: var(--caps);
+      font-size: 11.5px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .chip:hover {
+      color: var(--cream);
+      border-color: rgba(239, 227, 207, 0.5);
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--btn-ink);
+      font-weight: 600;
+    }
+
+    .search-results {
+      padding: 16px 24px 22px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .result-card {
+      display: grid;
+      grid-template-columns: 116px 1fr auto;
+      gap: 18px;
+      align-items: center;
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(239, 227, 207, 0.03);
+      border: 1px solid rgba(239, 227, 207, 0.12);
+      transition: border-color 0.25s ease, background-color 0.25s ease;
+    }
+
+    .result-card:hover {
+      border-color: var(--accent);
+      background: rgba(185, 128, 58, 0.08);
+    }
+
+    .result-thumb {
+      width: 116px;
+      height: 82px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #1a1715;
+    }
+
+    .result-meta {
+      min-width: 0;
+    }
+
+    .result-kicker {
+      font-family: var(--caps);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .result-title {
+      font-family: var(--serif);
+      font-size: 21px;
+      font-weight: 500;
+      color: var(--cream);
+      margin-bottom: 4px;
+    }
+
+    .result-ingredients {
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    .result-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .mini-tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(239, 227, 207, 0.07);
+      color: var(--cream);
+    }
+
+    .result-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    .result-price {
+      font-family: var(--serif);
+      font-size: 22px;
+      color: var(--cream);
+    }
+
+    .btn-view-dish {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--rule-ctrl);
+      font-family: var(--caps);
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: var(--cream);
+      transition: all 0.2s ease;
+    }
+
+    .btn-view-dish:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-quick-add {
+      padding: 8px 14px;
+      border-radius: 8px;
+      background: var(--cream);
+      color: var(--btn-ink);
+      font-family: var(--serif);
+      font-size: 14px;
+      font-weight: 500;
+      transition: background-color 0.2s ease;
+    }
+
+    .btn-quick-add:hover {
+      background: #f6ecdc;
+    }
+
+    .empty-search {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+    }
+
+    .empty-search p {
+      font-family: var(--serif);
+      font-size: 20px;
+      color: var(--cream);
+      margin-bottom: 6px;
+    }
+
+    /* Slide-Over Side Drawer (Order Bag / Our Kitchen / Visit) */
+    .side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(92vw, 430px);
+      z-index: 65;
+      background: #12100f;
+      border-left: 1px solid rgba(239, 227, 207, 0.2);
+      box-shadow: -24px 0 80px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(102%);
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 24px 26px;
+      border-bottom: 1px solid rgba(239, 227, 207, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-family: var(--serif);
+      font-size: 26px;
+      font-weight: 500;
+      color: var(--cream);
+    }
+
+    .drawer-body {
+      flex: 1;
+      padding: 22px 26px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .bag-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(239, 227, 207, 0.12);
+    }
+
+    .bag-item-info h4 {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 500;
+      color: var(--cream);
+    }
+
+    .bag-item-info p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .bag-item-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--rule-ctrl);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .mini-qty-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .drawer-foot {
+      padding: 20px 26px 26px;
+      border-top: 1px solid rgba(239, 227, 207, 0.16);
+      background: #0e0c0b;
+    }
+
+    .subtotal-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .subtotal-row span:first-child {
+      font-family: var(--caps);
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+    }
+
+    .subtotal-row span:last-child {
+      font-family: var(--serif);
+      font-size: 28px;
+      color: var(--cream);
+    }
+
+    .checkout-btn {
+      width: 100%;
+      height: 54px;
+      border-radius: 10px;
+      background: var(--cream);
+      color: var(--btn-ink);
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 500;
+      transition: background-color 0.2s ease;
+    }
+
+    .checkout-btn:hover {
+      background: #f6ecdc;
+    }
+
+    .info-block h3 {
+      font-family: var(--caps);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .info-block p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--cream);
+      opacity: 0.9;
+    }
+
+    /* Subtle Toast Feedback */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 80;
+      padding: 11px 22px;
+      border-radius: 999px;
+      background: #191614;
+      border: 1px solid var(--accent);
+      color: var(--cream);
+      font-family: var(--sans);
+      font-size: 14px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    /* ==========================================================================
+       6. SMALL SCREENS (width <= 820px OR portrait narrower than 3:4)
+       ========================================================================== */
+    @media (max-width: 820px), (max-aspect-ratio: 3/4) {
+      :root {
+        --m: min(calc(100vw / 390), 1.3px);
+      }
+
+      header.nav {
+        height: calc(116 * var(--m));
+      }
+
+      .bar {
+        left: calc(16 * var(--m));
+        right: calc(16 * var(--m));
+        height: calc(62 * var(--m));
+      }
+
+      .wordmark {
+        font-size: calc(17 * var(--m));
+        margin-left: 0;
+      }
+
+      .links {
+        display: none;
+      }
+
+      .bar-actions {
+        right: 0;
+        gap: calc(12 * var(--m));
+      }
+
+      .search-trigger {
+        height: calc(32 * var(--m));
+        padding: 0 calc(11 * var(--m));
+        font-size: calc(10.5 * var(--m));
+        gap: calc(6 * var(--m));
+      }
+
+      .search-trigger svg {
+        width: calc(13 * var(--m));
+        height: calc(13 * var(--m));
+      }
+
+      .search-kbd {
+        display: none;
+      }
+
+      .bag-btn {
+        width: calc(26 * var(--m));
+        height: calc(28 * var(--m));
+      }
+
+      .bag-count {
+        top: calc(10 * var(--m));
+        font-size: calc(9.5 * var(--m));
+      }
+
+      .tabs {
+        top: calc(76 * var(--m));
+        gap: calc(16 * var(--m));
+      }
+
+      .tab {
+        font-size: calc(12 * var(--m));
+        letter-spacing: 0.12em;
+        padding: calc(4 * var(--m)) calc(2 * var(--m));
+      }
+
+      .tabs i {
+        height: calc(14 * var(--m));
+      }
+
+      .tabs .line {
+        top: calc(28 * var(--m));
+      }
+
+      /* Bottom-Anchored Dish Media on Mobile */
+      section.sec::before {
+        display: none;
+      }
+
+      .media {
+        top: auto;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 62%;
+      }
+
+      .media img,
+      .media video {
+        object-position: 68% 50%;
+      }
+
+      section.sec:nth-of-type(2) .media img,
+      section.sec:nth-of-type(2) .media video {
+        object-position: 60% 50%;
+      }
+
+      /* Melt Top Edge of Video Into Stage Background */
+      .media::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: -1px;
+        height: 52%;
+        z-index: 4;
+        pointer-events: none;
+        background: linear-gradient(
+          180deg,
+          #0c0b0b 0%,
+          rgba(12, 11, 11, 0.85) 25%,
+          rgba(12, 11, 11, 0.4) 60%,
+          rgba(12, 11, 11, 0) 100%
+        );
+      }
+
+      section.sec:nth-of-type(2)::after {
+        background: linear-gradient(
+          180deg,
+          rgba(12, 11, 11, 0.72) 0%,
+          rgba(12, 11, 11, 0) 26%
+        );
+      }
+
+      /* Mobile Copy Layout */
+      section.sec:nth-of-type(1) .copy,
+      section.sec:nth-of-type(2) .copy,
+      section.sec:nth-of-type(3) .copy {
+        left: calc(22 * var(--m));
+        width: calc(346 * var(--m));
+        top: calc(122 * var(--m));
+      }
+
+      .title {
+        font-size: calc(40 * var(--m));
+      }
+
+      .desc {
+        font-size: calc(14 * var(--m));
+        margin-top: calc(12 * var(--m));
+      }
+
+      .size {
+        font-size: calc(13 * var(--m));
+        margin-top: calc(8 * var(--m));
+      }
+
+      .price {
+        font-size: calc(30 * var(--m));
+        margin-top: calc(14 * var(--m));
+      }
+
+      .size + .price {
+        margin-top: calc(8 * var(--m));
+      }
+
+      .row,
+      section.sec:nth-of-type(2) .row {
+        margin-top: calc(16 * var(--m));
+        gap: calc(12 * var(--m));
+      }
+
+      .step {
+        width: calc(118 * var(--m));
+        height: calc(44 * var(--m));
+        padding: 0 calc(14 * var(--m));
+        border-radius: calc(10 * var(--m));
+      }
+
+      .step button {
+        width: calc(26 * var(--m));
+        height: calc(26 * var(--m));
+      }
+
+      .step button svg {
+        width: calc(14 * var(--m));
+        height: calc(14 * var(--m));
+      }
+
+      .step span {
+        font-size: calc(16 * var(--m));
+      }
+
+      .add {
+        height: calc(44 * var(--m));
+        padding: 0 calc(22 * var(--m));
+        font-size: calc(16 * var(--m));
+        border-radius: calc(10 * var(--m));
+        min-width: 0;
+      }
+
+      .opts {
+        margin-top: calc(16 * var(--m));
+        border-radius: calc(8 * var(--m));
+      }
+
+      .opts button {
+        height: calc(40 * var(--m));
+        padding: 0 calc(13 * var(--m));
+        font-size: calc(13 * var(--m));
+      }
+
+      .opts + .add {
+        margin-top: calc(14 * var(--m));
+      }
+
+      .chev {
+        bottom: calc(18 * var(--m));
+        width: calc(26 * var(--m));
+        height: calc(15 * var(--m));
+      }
+
+      .result-card {
+        grid-template-columns: 82px 1fr;
+      }
+
+      .result-thumb {
+        width: 82px;
+        height: 68px;
+      }
+
+      .result-actions {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+      }
+    }
+
+    /* Tablet Band (width >= 600px within small screen breakpoint) */
+    @media ((max-width: 820px) or (max-aspect-ratio: 3/4)) and (min-width: 600px) {
+      .media {
+        height: 52%;
+      }
+      .media::after {
+        height: 50%;
+      }
+    }
+
+    /* ==========================================================================
+       7. REDUCED MOTION PREFERENCE
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      main.track,
+      .tabs .line,
+      .copy > * {
+        transition: none !important;
+      }
+
+      .copy > * {
+        opacity: 1 !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Fixed Top Navigation & Dish Tabs -->
+  <header class="nav">
+    <div class="bar">
+      <button type="button" class="wordmark" id="logoBtn">SEOUL STREET</button>
+
+      <nav class="links" aria-label="Primary">
+        <button type="button" class="nav-link active" data-nav="menu">MENU</button>
+        <button type="button" class="nav-link" data-nav="kitchen">OUR KITCHEN</button>
+        <button type="button" class="nav-link" data-nav="visit">VISIT</button>
+      </nav>
+
+      <div class="bar-actions">
+        <button
+          type="button"
+          class="search-trigger"
+          id="openSearchBtn"
+          aria-label="Search dishes and ingredients"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="20" y1="20" x2="16.2" y2="16.2" />
+          </svg>
+          <span>SEARCH</span>
+          <span class="search-kbd">/</span>
+        </button>
+
+        <button type="button" class="bag-btn" id="openBagBtn" aria-label="Bag">
+          <svg viewBox="0 0 36 38" fill="none" stroke="#efe3cf" stroke-width="2">
+            <path d="M4 12h28l-2 23H6z" stroke-linejoin="round" />
+            <path d="M12 15V9a6 6 0 0 1 12 0v6" stroke-linecap="round" />
+          </svg>
+          <span class="bag-count" id="bagCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabsBar" role="tablist" aria-label="Dishes">
+      <button type="button" class="tab on" role="tab" aria-selected="true" data-idx="0">
+        BIBIMBAP
+      </button>
+      <i aria-hidden="true"></i>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-idx="1">
+        DUMPLINGS
+      </button>
+      <i aria-hidden="true"></i>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-idx="2">
+        CHICKEN
+      </button>
+      <span class="line" id="tabLine" aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <!-- Full-Screen Three-Section Dish Track -->
+  <main class="track" id="track">
+    <!-- SECTION 1: BIBIMBAP -->
+    <section class="sec" data-idx="0" data-reveal="2.0" aria-label="The Stone Bowl">
+      <div class="media">
+        <img
+          class="start"
+          src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184622_013f0a17-3d41-49a1-882a-6078dee5193c.png&w=1920&q=85"
+          alt=""
+        />
+        <video
+          class="vid"
+          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184711_d059fa76-242b-4d56-897a-73776729d4f7.mp4"
+          muted
+          playsinline
+          preload="auto"
+          crossorigin="anonymous"
+        ></video>
+        <img
+          class="end"
+          src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184531_4c1d66bb-d81d-4b3f-a4df-5b0837613dc9.png&w=1920&q=85"
+          alt="Stone pot bibimbap"
+        />
+      </div>
+
+      <div class="copy">
+        <h1 class="title">The Stone<br />Bowl</h1>
+        <p class="desc">Sizzling rice. Bulgogi beef. Gochujang.</p>
+        <div class="price">$19</div>
+        <div class="row">
+          <div class="step" aria-label="Quantity">
+            <button type="button" id="qtyMinus" aria-label="Less">
+              <svg viewBox="0 0 18 18" fill="none" stroke="#efe3cf" stroke-width="1.8">
+                <path d="M3 9h12" stroke-linecap="round" />
+              </svg>
+            </button>
+            <span id="qtyVal">1</span>
+            <button type="button" id="qtyPlus" aria-label="More">
+              <svg viewBox="0 0 18 18" fill="none" stroke="#efe3cf" stroke-width="1.8">
+                <path d="M3 9h12M9 3v12" stroke-linecap="round" />
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="add" data-add="0">Add to order</button>
+        </div>
+      </div>
+
+      <button type="button" class="chev" data-step="1" aria-label="Next dish">
+        <svg viewBox="0 0 34 20" fill="none" stroke="#efe3cf" stroke-width="2">
+          <path d="M2 2l15 15L32 2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- SECTION 2: DUMPLINGS -->
+    <section class="sec" data-idx="1" data-reveal="2.2" aria-label="The Steamer">
+      <div class="media">
+        <img
+          class="start"
+          src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184624_3c9880c6-a7ed-4338-865e-1dee58fff0a8.png&w=1920&q=85"
+          alt=""
+        />
+        <video
+          class="vid"
+          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184714_1d925bed-7735-4b54-88fb-7e8dd1e6fd54.mp4"
+          muted
+          playsinline
+          preload="auto"
+          crossorigin="anonymous"
+        ></video>
+        <img
+          class="end"
+          src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184537_8af92c4e-97aa-4845-a6ca-0ce8ff63b28f.png&w=1920&q=85"
+          alt="Steamed dumplings"
+        />
+      </div>
+
+      <div class="copy">
+        <h2 class="title">The<br />Steamer</h2>
+        <p class="desc">Pork and chive. Chili soy. Twelve pieces.</p>
+        <div class="price">$15</div>
+        <div class="row">
+          <button type="button" class="add" data-add="1">Add to order</button>
+        </div>
+      </div>
+
+      <button type="button" class="chev" data-step="1" aria-label="Next dish">
+        <svg viewBox="0 0 34 20" fill="none" stroke="#efe3cf" stroke-width="2">
+          <path d="M2 2l15 15L32 2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </section>
+
+    <!-- SECTION 3: CHICKEN -->
+    <section class="sec" data-idx="2" data-reveal="1.9" aria-label="The Crunch Bucket">
+      <div class="media">
+        <img
+          class="start"
+          src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184626_0ba33727-a4ae-48c6-956b-b7b21f6a337d.png&w=1920&q=85"
+          alt=""
+        />
+        <video
+          class="vid"
+          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261212_184718_b4dc50b9-9931-46a3-929a-765435f3cb91.mp4"
+          muted
+          playsinline
+          preload="auto"
+          crossorigin="anonymous"
+        ></video>
+        <img
+          class="end"
+          src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184544_ef140212-c090-4256-a78a-b814a7214469.png&w=1920&q=85"
+          alt="Korean fried chicken"
+        />
+      </div>
+
+      <div class="copy">
+        <h2 class="title">The Crunch<br />Bucket</h2>
+        <p class="desc">Double fried. Sticky glaze. Sesame.</p>
+        <div class="size">8 pieces</div>
+        <div class="price">$22</div>
+        <div class="opts" id="sauceOpts" role="group" aria-label="Sauce selection">
+          <button type="button" class="on" data-sauce="Soy garlic">Soy garlic</button>
+          <button type="button" data-sauce="Yangnyeom">Yangnyeom</button>
+          <button type="button" data-sauce="Honey butter">Honey butter</button>
+        </div>
+        <button type="button" class="add" data-add="2">Add to order</button>
+      </div>
+
+      <button type="button" class="chev" data-top="0" aria-label="Back to top">
+        <svg viewBox="0 0 34 20" fill="none" stroke="#efe3cf" stroke-width="2">
+          <path d="M2 2l15 15L32 2" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </section>
+  </main>
+
+  <!-- Modal & Drawer Backdrop -->
+  <div class="backdrop-veil" id="backdropVeil"></div>
+
+  <!-- Interactive Food Search Modal -->
+  <div
+    class="search-modal"
+    id="searchModal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="foodSearchInput"
+  >
+    <div class="search-head">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="7" />
+        <line x1="20" y1="20" x2="16.2" y2="16.2" />
+      </svg>
+      <input
+        type="search"
+        id="foodSearchInput"
+        class="search-input"
+        placeholder="Search dishes, bulgogi, gochujang, dumplings, spicy..."
+        autocomplete="off"
+      />
+      <button type="button" class="clear-search-btn" id="clearSearchBtn">CLEAR</button>
+      <button type="button" class="close-icon-btn" id="closeSearchBtn" aria-label="Close search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="filter-strip" id="filterStrip">
+      <button type="button" class="chip active" data-filter="All">All</button>
+      <button type="button" class="chip" data-filter="Rice Bowls">Rice Bowls</button>
+      <button type="button" class="chip" data-filter="Steamed">Steamed</button>
+      <button type="button" class="chip" data-filter="Crispy">Crispy</button>
+      <button type="button" class="chip" data-filter="Spicy">Spicy</button>
+      <button type="button" class="chip" data-filter="Sweet & Savory">Sweet &amp; Savory</button>
+    </div>
+
+    <div class="search-results" id="searchResults"></div>
+  </div>
+
+  <!-- Slide-Over Order Bag Drawer -->
+  <aside class="side-drawer" id="bagDrawer" aria-label="Order Bag">
+    <div class="drawer-head">
+      <h2 class="drawer-title">Your Order</h2>
+      <button type="button" class="close-icon-btn" id="closeBagBtn" aria-label="Close bag">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="bagItemsList"></div>
+    <div class="drawer-foot">
+      <div class="subtotal-row">
+        <span>SUBTOTAL</span>
+        <span id="bagSubtotal">$0</span>
+      </div>
+      <button type="button" class="checkout-btn" id="checkoutBtn">Place kitchen order</button>
+    </div>
+  </aside>
+
+  <!-- Slide-Over Our Kitchen / Visit Info Drawer -->
+  <aside class="side-drawer" id="infoDrawer" aria-label="Restaurant Details">
+    <div class="drawer-head">
+      <h2 class="drawer-title" id="infoDrawerTitle">Our Kitchen</h2>
+      <button type="button" class="close-icon-btn" id="closeInfoBtn" aria-label="Close panel">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="18" y1="6" x2="6" y2="18" />
+          <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="infoDrawerBody"></div>
+  </aside>
+
+  <!-- Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         1. MENU & FOOD SEARCH CATALOG DATA
+         ======================================================================== */
+      const DISHES = [
+        {
+          idx: 0,
+          tab: 'BIBIMBAP',
+          name: 'The Stone Bowl',
+          korean: 'Dolsot Bibimbap · 돌솥비빔밥',
+          desc: 'Sizzling rice. Bulgogi beef. Gochujang.',
+          price: 19,
+          category: 'Rice Bowls',
+          tags: ['Rice Bowls', 'Spicy', 'Sweet & Savory'],
+          ingredients: [
+            'White rice',
+            'Bulgogi beef',
+            'Julienne carrot',
+            'Sliced shiitake',
+            'Blanched spinach',
+            'Scallions',
+            'Raw egg yolk',
+            'Gochujang paste'
+          ],
+          thumb:
+            'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184531_4c1d66bb-d81d-4b3f-a4df-5b0837613dc9.png&w=1920&q=85'
+        },
+        {
+          idx: 1,
+          tab: 'DUMPLINGS',
+          name: 'The Steamer',
+          korean: 'Gogi Mandu · 고기만두 (12 pcs)',
+          desc: 'Pork and chive. Chili soy. Twelve pieces.',
+          price: 15,
+          category: 'Steamed',
+          tags: ['Steamed', 'Spicy', 'Sweet & Savory'],
+          ingredients: [
+            'Pleated dumplings',
+            'Seasoned pork',
+            'Garlic chives',
+            'Chili soy dipping sauce',
+            'Toasted sesame',
+            'Chopped scallions'
+          ],
+          thumb:
+            'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184537_8af92c4e-97aa-4845-a6ca-0ce8ff63b28f.png&w=1920&q=85'
+        },
+        {
+          idx: 2,
+          tab: 'CHICKEN',
+          name: 'The Crunch Bucket',
+          korean: 'Dakgangjeong · 닭강정 (8 pcs)',
+          desc: 'Double fried. Sticky glaze. Sesame.',
+          price: 22,
+          category: 'Crispy',
+          tags: ['Crispy', 'Spicy', 'Sweet & Savory'],
+          ingredients: [
+            'Double-fried chicken',
+            'Soy garlic glaze',
+            'Yangnyeom chili glaze',
+            'Honey butter glaze',
+            'Roasted sesame seeds',
+            'Scallion rings'
+          ],
+          thumb:
+            'https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261212_184544_ef140212-c090-4256-a78a-b814a7214469.png&w=1920&q=85'
+        }
+      ];
+
+      /* ========================================================================
+         2. DOM REFERENCES & STATE
+         ======================================================================== */
+      const track = document.getElementById('track');
+      const sections = Array.from(document.querySelectorAll('section.sec'));
+      const tabsBar = document.getElementById('tabsBar');
+      const tabs = Array.from(document.querySelectorAll('.tab'));
+      const tabLine = document.getElementById('tabLine');
+      const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+
+      const qtyValEl = document.getElementById('qtyVal');
+      const qtyMinusBtn = document.getElementById('qtyMinus');
+      const qtyPlusBtn = document.getElementById('qtyPlus');
+      const sauceBtns = Array.from(document.querySelectorAll('#sauceOpts button'));
+
+      const backdropVeil = document.getElementById('backdropVeil');
+      const searchModal = document.getElementById('searchModal');
+      const foodSearchInput = document.getElementById('foodSearchInput');
+      const clearSearchBtn = document.getElementById('clearSearchBtn');
+      const openSearchBtn = document.getElementById('openSearchBtn');
+      const closeSearchBtn = document.getElementById('closeSearchBtn');
+      const filterStrip = document.getElementById('filterStrip');
+      const searchResults = document.getElementById('searchResults');
+
+      const bagDrawer = document.getElementById('bagDrawer');
+      const openBagBtn = document.getElementById('openBagBtn');
+      const closeBagBtn = document.getElementById('closeBagBtn');
+      const bagCountEl = document.getElementById('bagCount');
+      const bagItemsList = document.getElementById('bagItemsList');
+      const bagSubtotalEl = document.getElementById('bagSubtotal');
+      const checkoutBtn = document.getElementById('checkoutBtn');
+
+      const infoDrawer = document.getElementById('infoDrawer');
+      const infoDrawerTitle = document.getElementById('infoDrawerTitle');
+      const infoDrawerBody = document.getElementById('infoDrawerBody');
+      const closeInfoBtn = document.getElementById('closeInfoBtn');
+      const toastEl = document.getElementById('toast');
+
+      const prefersReducedMotion = () =>
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      let currentIdx = 0;
+      let sliding = false;
+      let bibimbapQty = 1;
+      let selectedSauce = 'Soy garlic';
+      let activeFilter = 'All';
+      let cart = [];
+
+      /* ========================================================================
+         3. TOAST HELPER
+         ======================================================================== */
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      /* ========================================================================
+         4. TAB UNDERLINE POSITIONING (RESIZE + FONTS READY)
+         ======================================================================== */
+      function positionTabLine(idx = currentIdx) {
+        const activeTab = tabs[idx];
+        if (!activeTab) return;
+        const barRect = tabsBar.getBoundingClientRect();
+        const tabRect = activeTab.getBoundingClientRect();
+        tabLine.style.width = `${tabRect.width}px`;
+        tabLine.style.transform = `translateX(${tabRect.left - barRect.left}px)`;
+      }
+
+      window.addEventListener('resize', () => positionTabLine(currentIdx));
+      if (window.ResizeObserver) {
+        const ro = new ResizeObserver(() => positionTabLine(currentIdx));
+        ro.observe(tabsBar);
+      }
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => positionTabLine(currentIdx));
+      }
+
+      /* ========================================================================
+         5. SECTION DROP-BUILD VIDEO ENGINE (ONCE PER SECTION)
+         ======================================================================== */
+      function finishSection(sec, media, vid) {
+        if (vid && !vid.paused) {
+          try {
+            vid.pause();
+          } catch (_) {}
+        }
+        media.classList.remove('playing');
+        media.classList.add('done');
+        sec.classList.add('shown');
+      }
+
+      function build(i) {
+        const sec = sections[i];
+        if (!sec || sec.dataset.built === '1') return;
+        sec.dataset.built = '1';
+
+        const media = sec.querySelector('.media');
+        const vid = sec.querySelector('video.vid');
+        const revealAt = parseFloat(sec.dataset.reveal || '2.0');
+
+        if (prefersReducedMotion() || !vid) {
+          finishSection(sec, media, vid);
+          return;
+        }
+
+        let started = false;
+        let endedOrDone = false;
+
+        const complete = () => {
+          if (endedOrDone) return;
+          endedOrDone = true;
+          finishSection(sec, media, vid);
+        };
+
+        // 9s failsafe if video stalls or fails to start
+        const failsafeTimer = setTimeout(() => {
+          if (!started) complete();
+        }, 9000);
+
+        const watchProgress = () => {
+          if (endedOrDone) return;
+          if (!vid.paused && vid.currentTime > 0) {
+            if (!started) {
+              started = true;
+              clearTimeout(failsafeTimer);
+              media.classList.add('playing');
+            }
+            if (vid.currentTime >= revealAt) {
+              sec.classList.add('shown');
+            }
+          }
+          if (!vid.ended) {
+            requestAnimationFrame(watchProgress);
+          }
+        };
+
+        vid.addEventListener(
+          'playing',
+          () => {
+            started = true;
+            clearTimeout(failsafeTimer);
+            media.classList.add('playing');
+          },
+          { once: true }
+        );
+
+        vid.addEventListener(
+          'ended',
+          () => {
+            clearTimeout(failsafeTimer);
+            complete();
+          },
+          { once: true }
+        );
+
+        vid.addEventListener(
+          'error',
+          () => {
+            clearTimeout(failsafeTimer);
+            complete();
+          },
+          { once: true }
+        );
+
+        try {
+          vid.currentTime = 0;
+        } catch (_) {}
+
+        const playPromise = vid.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              requestAnimationFrame(watchProgress);
+            })
+            .catch(() => {
+              clearTimeout(failsafeTimer);
+              complete();
+            });
+        } else {
+          requestAnimationFrame(watchProgress);
+        }
+      }
+
+      /* ========================================================================
+         6. SECTION STEPPING (GO TO, WHEEL ACCUMULATOR, TOUCH, KEYS)
+         ======================================================================== */
+      function goTo(i) {
+        const target = Math.max(0, Math.min(2, i));
+        if (target === currentIdx || sliding) return;
+
+        currentIdx = target;
+        sliding = true;
+
+        tabs.forEach((tab, index) => {
+          const isOn = index === currentIdx;
+          tab.classList.toggle('on', isOn);
+          tab.setAttribute('aria-selected', String(isOn));
+        });
+        positionTabLine(currentIdx);
+
+        track.style.transform = `translateY(${-currentIdx * 100}vh)`;
+
+        const slideDuration = prefersReducedMotion() ? 0 : 800;
+        setTimeout(() => {
+          sliding = false;
+          build(currentIdx);
+        }, slideDuration);
+      }
+
+      // Step cooldown & 1-deep queue (1100 ms minimum between steps)
+      let lastStepTime = 0;
+      let queuedDir = 0;
+      let queueTimer = null;
+
+      function step(dir) {
+        if (!dir) return;
+        const next = currentIdx + dir;
+        if (next < 0 || next > 2) return;
+
+        const now = performance.now();
+        const elapsed = now - lastStepTime;
+        const cooldown = prefersReducedMotion() ? 150 : 1100;
+
+        if (elapsed >= cooldown && !sliding) {
+          lastStepTime = now;
+          queuedDir = 0;
+          goTo(next);
+        } else {
+          queuedDir = dir;
+          if (!queueTimer) {
+            const wait = Math.max(50, cooldown - elapsed);
+            queueTimer = setTimeout(() => {
+              queueTimer = null;
+              const d = queuedDir;
+              queuedDir = 0;
+              if (d) step(d);
+            }, wait);
+          }
+        }
+      }
+
+      function isOverlayOpen() {
+        return (
+          searchModal.classList.contains('open') ||
+          bagDrawer.classList.contains('open') ||
+          infoDrawer.classList.contains('open')
+        );
+      }
+
+      // Wheel gesture detector (impulse + sustained trackpad support)
+      const recentDeltas = [];
+      let lastWheelTime = 0;
+      let wheelArmed = true;
+
+      window.addEventListener(
+        'wheel',
+        (e) => {
+          if (isOverlayOpen()) return;
+          e.preventDefault();
+
+          let dy = e.deltaY;
+          let dx = e.deltaX;
+          if (e.deltaMode === 1) {
+            dy *= 33;
+            dx *= 33;
+          } else if (e.deltaMode === 2) {
+            dy *= window.innerHeight;
+            dx *= window.innerWidth;
+          }
+
+          const primary = Math.abs(dy) >= Math.abs(dx) ? dy : dx;
+          const absDelta = Math.abs(primary);
+          if (absDelta < 1) return;
+
+          const now = performance.now();
+          const gap = now - lastWheelTime;
+          lastWheelTime = now;
+
+          const isNewRun = gap > 180;
+          if (isNewRun) {
+            recentDeltas.length = 0;
+            wheelArmed = true;
+          }
+
+          const prevDelta = recentDeltas.length ? recentDeltas[recentDeltas.length - 1] : 0;
+          if (prevDelta > 0 && absDelta < 0.97 * prevDelta) {
+            wheelArmed = true;
+          }
+
+          const prev4 = recentDeltas.slice(-4);
+          const avg4 = prev4.length
+            ? prev4.reduce((sum, v) => sum + v, 0) / prev4.length
+            : 0;
+
+          const dir = primary > 0 ? 1 : -1;
+          const isImpulse =
+            wheelArmed && (isNewRun || (prev4.length > 0 && absDelta > 1.35 * avg4 + 2));
+          const isSustained =
+            recentDeltas.length >= 2 &&
+            absDelta >= 0.98 * avg4 &&
+            absDelta >= 8 &&
+            now - lastStepTime >= 1100;
+
+          recentDeltas.push(absDelta);
+          if (recentDeltas.length > 8) recentDeltas.shift();
+
+          if (isImpulse) {
+            wheelArmed = false;
+            step(dir);
+          } else if (isSustained) {
+            step(dir);
+          }
+        },
+        { passive: false }
+      );
+
+      // Touch swipe navigation (> 40 px vertical)
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let touchStepped = false;
+
+      window.addEventListener(
+        'touchstart',
+        (e) => {
+          if (isOverlayOpen() || !e.touches.length) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          touchStepped = false;
+        },
+        { passive: true }
+      );
+
+      window.addEventListener(
+        'touchmove',
+        (e) => {
+          if (isOverlayOpen() || touchStepped || !e.touches.length) return;
+          const dx = e.touches[0].clientX - touchStartX;
+          const dy = e.touches[0].clientY - touchStartY;
+          if (Math.abs(dy) > 40 && Math.abs(dy) > Math.abs(dx)) {
+            touchStepped = true;
+            step(dy < 0 ? 1 : -1);
+          }
+        },
+        { passive: true }
+      );
+
+      // Keyboard shortcuts & section stepping
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (isOverlayOpen()) {
+            closeAllOverlays();
+          }
+          return;
+        }
+
+        if ((e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) && !isOverlayOpen()) {
+          e.preventDefault();
+          openSearchModal();
+          return;
+        }
+
+        if (isOverlayOpen()) return;
+
+        if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          step(1);
+        } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+          e.preventDefault();
+          step(-1);
+        }
+      });
+
+      // Tabs & Chevrons
+      tabs.forEach((tab) => {
+        tab.addEventListener('click', () => {
+          const idx = Number(tab.dataset.idx);
+          goTo(idx);
+        });
+      });
+
+      document.querySelectorAll('.chev').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (btn.dataset.top !== undefined) {
+            goTo(0);
+          } else {
+            step(1);
+          }
+        });
+      });
+
+      document.getElementById('logoBtn').addEventListener('click', () => goTo(0));
+
+      /* ========================================================================
+         7. DISH CONTROLS: STEPPER, SAUCE SEGMENT & ADD TO ORDER
+         ======================================================================== */
+      qtyMinusBtn.addEventListener('click', () => {
+        bibimbapQty = Math.max(1, bibimbapQty - 1);
+        qtyValEl.textContent = String(bibimbapQty);
+      });
+
+      qtyPlusBtn.addEventListener('click', () => {
+        bibimbapQty = Math.min(9, bibimbapQty + 1);
+        qtyValEl.textContent = String(bibimbapQty);
+      });
+
+      sauceBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          sauceBtns.forEach((b) => b.classList.remove('on'));
+          btn.classList.add('on');
+          selectedSauce = btn.dataset.sauce;
+        });
+      });
+
+      function addToBag(dishIdx, customQty = 1, customNote = '') {
+        const dish = DISHES[dishIdx];
+        if (!dish) return;
+
+        const note =
+          dishIdx === 2 ? customNote || `${selectedSauce} glaze · 8 pcs` : customNote || dish.desc;
+        const key = `${dish.idx}::${note}`;
+        const existing = cart.find((item) => item.key === key);
+
+        if (existing) {
+          existing.qty += customQty;
+        } else {
+          cart.push({
+            key,
+            idx: dish.idx,
+            name: dish.name,
+            note,
+            price: dish.price,
+            qty: customQty
+          });
+        }
+
+        renderBag();
+        showToast(`Added ${customQty}× ${dish.name} to your bag`);
+      }
+
+      document.querySelectorAll('.add[data-add]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.dataset.add);
+          const qty = idx === 0 ? bibimbapQty : 1;
+          addToBag(idx, qty);
+        });
+      });
+
+      /* ========================================================================
+         8. INTERACTIVE FOOD SEARCH ENGINE
+         ======================================================================== */
+      function renderSearchResults() {
+        const query = foodSearchInput.value.trim().toLowerCase();
+
+        const matches = DISHES.filter((dish) => {
+          const matchesCategory =
+            activeFilter === 'All' || dish.tags.includes(activeFilter);
+          if (!matchesCategory) return false;
+          if (!query) return true;
+
+          const haystack = [
+            dish.name,
+            dish.tab,
+            dish.korean,
+            dish.desc,
+            dish.category,
+            ...dish.ingredients,
+            ...dish.tags
+          ]
+            .join(' ')
+            .toLowerCase();
+
+          return query.split(/\s+/).every((word) => haystack.includes(word));
+        });
+
+        if (!matches.length) {
+          searchResults.innerHTML = `
+            <div class="empty-search">
+              <p>No dishes matched "${foodSearchInput.value.trim()}"</p>
+              <span>Try searching for bulgogi, gochujang, dumplings, chili soy, or crispy chicken.</span>
+            </div>
+          `;
+          return;
+        }
+
+        searchResults.innerHTML = matches
+          .map(
+            (dish) => `
+            <article class="result-card">
+              <img class="result-thumb" src="${dish.thumb}" alt="${dish.name}" />
+              <div class="result-meta">
+                <div class="result-kicker">${dish.korean}</div>
+                <h3 class="result-title">${dish.name}</h3>
+                <p class="result-ingredients">${dish.ingredients.join(' · ')}</p>
+                <div class="result-tags">
+                  ${dish.tags.map((t) => `<span class="mini-tag">${t}</span>`).join('')}
+                </div>
+              </div>
+              <div class="result-actions">
+                <span class="result-price">$${dish.price}</span>
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn-view-dish" data-jump="${dish.idx}">
+                    Watch build
+                  </button>
+                  <button type="button" class="btn-quick-add" data-search-add="${dish.idx}">
+                    + Add
+                  </button>
+                </div>
+              </div>
+            </article>
+          `
+          )
+          .join('');
+      }
+
+      searchResults.addEventListener('click', (e) => {
+        const jumpBtn = e.target.closest('[data-jump]');
+        if (jumpBtn) {
+          const idx = Number(jumpBtn.dataset.jump);
+          closeAllOverlays();
+          goTo(idx);
+          return;
+        }
+
+        const addBtn = e.target.closest('[data-search-add]');
+        if (addBtn) {
+          const idx = Number(addBtn.dataset.searchAdd);
+          addToBag(idx, 1);
+        }
+      });
+
+      foodSearchInput.addEventListener('input', renderSearchResults);
+
+      clearSearchBtn.addEventListener('click', () => {
+        foodSearchInput.value = '';
+        activeFilter = 'All';
+        filterStrip.querySelectorAll('.chip').forEach((c) => {
+          c.classList.toggle('active', c.dataset.filter === 'All');
+        });
+        renderSearchResults();
+        foodSearchInput.focus();
+      });
+
+      filterStrip.addEventListener('click', (e) => {
+        const chip = e.target.closest('.chip');
+        if (!chip) return;
+        activeFilter = chip.dataset.filter;
+        filterStrip.querySelectorAll('.chip').forEach((c) => c.classList.remove('active'));
+        chip.classList.add('active');
+        renderSearchResults();
+      });
+
+      /* ========================================================================
+         9. ORDER BAG & KITCHEN / VISIT DRAWERS
+         ======================================================================== */
+      function renderBag() {
+        const totalCount = cart.reduce((sum, item) => sum + item.qty, 0);
+        const subtotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+        bagCountEl.textContent = String(totalCount);
+        bagSubtotalEl.textContent = `$${subtotal}`;
+
+        if (!cart.length) {
+          bagItemsList.innerHTML = `
+            <div class="empty-search">
+              <p>Your bag is empty</p>
+              <span>Select any dish from the menu or search by ingredient to start your order.</span>
+            </div>
+          `;
+          return;
+        }
+
+        bagItemsList.innerHTML = cart
+          .map(
+            (item, idx) => `
+            <div class="bag-item">
+              <div class="bag-item-info">
+                <h4>${item.name}</h4>
+                <p>${item.note} · $${item.price} each</p>
+              </div>
+              <div class="bag-item-controls">
+                <button type="button" class="mini-qty-btn" data-bag-dec="${idx}" aria-label="Decrease quantity">−</button>
+                <span>${item.qty}</span>
+                <button type="button" class="mini-qty-btn" data-bag-inc="${idx}" aria-label="Increase quantity">+</button>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      bagItemsList.addEventListener('click', (e) => {
+        const decBtn = e.target.closest('[data-bag-dec]');
+        if (decBtn) {
+          const i = Number(decBtn.dataset.bagDec);
+          if (cart[i]) {
+            cart[i].qty -= 1;
+            if (cart[i].qty <= 0) cart.splice(i, 1);
+            renderBag();
+          }
+          return;
+        }
+
+        const incBtn = e.target.closest('[data-bag-inc]');
+        if (incBtn) {
+          const i = Number(incBtn.dataset.bagInc);
+          if (cart[i]) {
+            cart[i].qty = Math.min(99, cart[i].qty + 1);
+            renderBag();
+          }
+        }
+      });
+
+      checkoutBtn.addEventListener('click', () => {
+        if (!cart.length) {
+          showToast('Add a dish to your bag first.');
+          return;
+        }
+        cart = [];
+        renderBag();
+        closeAllOverlays();
+        showToast('Order sent to the Seoul Street kitchen!');
+      });
+
+      function closeAllOverlays() {
+        backdropVeil.classList.remove('open');
+        searchModal.classList.remove('open');
+        bagDrawer.classList.remove('open');
+        infoDrawer.classList.remove('open');
+        navLinks.forEach((l) => l.classList.toggle('active', l.dataset.nav === 'menu'));
+      }
+
+      function openSearchModal() {
+        closeAllOverlays();
+        renderSearchResults();
+        backdropVeil.classList.add('open');
+        searchModal.classList.add('open');
+        setTimeout(() => foodSearchInput.focus(), 60);
+      }
+
+      function openBagDrawer() {
+        closeAllOverlays();
+        renderBag();
+        backdropVeil.classList.add('open');
+        bagDrawer.classList.add('open');
+      }
+
+      function openInfoDrawer(mode) {
+        closeAllOverlays();
+        navLinks.forEach((l) => l.classList.toggle('active', l.dataset.nav === mode));
+
+        if (mode === 'kitchen') {
+          infoDrawerTitle.textContent = 'Our Kitchen';
+          infoDrawerBody.innerHTML = `
+            <div class="info-block">
+              <h3>LIVE FIRE &amp; STONE VESSELS</h3>
+              <p>Every dolsot stone pot is tempered over open flame to 420°F so short-grain rice crisps into golden nurungji the moment bulgogi and gochujang hit the bowl.</p>
+            </div>
+            <div class="info-block">
+              <h3>HAND-PLEATED MANDU</h3>
+              <p>Our pork and garlic chive dumplings are folded each morning and steamed to order in woven bamboo baskets with house-roasted chili soy.</p>
+            </div>
+            <div class="info-block">
+              <h3>DOUBLE-FRIED CRUNCH</h3>
+              <p>Brined chicken thighs are fried twice for a glass-crisp crust that holds soy garlic, spicy yangnyeom, or whipped honey butter glaze.</p>
+            </div>
+          `;
+        } else {
+          infoDrawerTitle.textContent = 'Visit Seoul Street';
+          infoDrawerBody.innerHTML = `
+            <div class="info-block">
+              <h3>FLAGSHIP COUNTER</h3>
+              <p>418 Euljiro Alley, Night Market District<br />Walk-ins welcome · Counter &amp; stone-bar seating</p>
+            </div>
+            <div class="info-block">
+              <h3>KITCHEN HOURS</h3>
+              <p>Tue – Thu: 11:30 AM – 10:30 PM<br />Fri – Sun: 11:30 AM – 1:00 AM<br />Closed Mondays</p>
+            </div>
+            <div class="info-block">
+              <h3>DIRECT LINE</h3>
+              <p>hello@seoulstreet.kitchen</p>
+            </div>
+          `;
+        }
+
+        backdropVeil.classList.add('open');
+        infoDrawer.classList.add('open');
+      }
+
+      openSearchBtn.addEventListener('click', openSearchModal);
+      closeSearchBtn.addEventListener('click', closeAllOverlays);
+      openBagBtn.addEventListener('click', openBagDrawer);
+      closeBagBtn.addEventListener('click', closeAllOverlays);
+      closeInfoBtn.addEventListener('click', closeAllOverlays);
+      backdropVeil.addEventListener('click', closeAllOverlays);
+
+      navLinks.forEach((link) => {
+        link.addEventListener('click', () => {
+          const target = link.dataset.nav;
+          if (target === 'menu') {
+            closeAllOverlays();
+          } else {
+            openInfoDrawer(target);
+          }
+        });
+      });
+
+      /* ========================================================================
+         10. INITIAL BOOT & EXPOSE TESTING HOOK
+         ======================================================================== */
+      positionTabLine(0);
+      renderBag();
+
+      const firstVid = sections[0].querySelector('video.vid');
+      let bootTriggered = false;
+      const startFirstBuild = () => {
+        if (bootTriggered) return;
+        bootTriggered = true;
+        build(0);
+      };
+
+      if (firstVid) {
+        if (firstVid.readyState >= 3) {
+          startFirstBuild();
+        } else {
+          firstVid.addEventListener('canplaythrough', startFirstBuild, { once: true });
+          setTimeout(startFirstBuild, 4000);
+        }
+      } else {
+        startFirstBuild();
+      }
+
+      window.__menu = {
+        goTo,
+        step,
+        build,
+        get idx() {
+          return currentIdx;
+        }
+      };
+    })();
+  </script>
+</body>
+</html>

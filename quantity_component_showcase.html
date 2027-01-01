@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quantity — Tactile Component Showcase</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ========================================================================
+       1. DESIGN TOKENS
+       ======================================================================== */
+    :root {
+      --stage: #0c0b0b;
+      --surface: #131110;
+      --surface-2: #1a1715;
+      --cream: #efe3cf;
+      --muted: #9b9085;
+      --accent: #b9803a;
+      --accent-soft: rgba(185, 128, 58, 0.16);
+      --hairline: rgba(239, 227, 207, 0.14);
+      --hairline-strong: rgba(239, 227, 207, 0.28);
+      --serif: 'Gelasio', Georgia, serif;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, monospace;
+      --ease-spring: cubic-bezier(0.22, 1.35, 0.36, 1);
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(circle at 78% 12%, rgba(185, 128, 58, 0.11), transparent 44%),
+        radial-gradient(circle at 15% 85%, rgba(239, 227, 207, 0.04), transparent 48%),
+        var(--stage);
+      color: var(--cream);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* ========================================================================
+       2. REUSABLE TACTILE QUANTITY COMPONENT (.qty)
+       ======================================================================== */
+    .qty {
+      --qty-h: 44px;
+      --qty-btn-w: 44px;
+      --qty-fs: 16px;
+      --qty-radius: 11px;
+
+      display: inline-flex;
+      align-items: center;
+      height: var(--qty-h);
+      border-radius: var(--qty-radius);
+      border: 1px solid var(--hairline-strong);
+      background: rgba(239, 227, 207, 0.03);
+      overflow: hidden;
+      user-select: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .qty:hover:not(.is-disabled) {
+      border-color: rgba(185, 128, 58, 0.55);
+    }
+
+    .qty.is-disabled {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    /* Sizes */
+    .qty--sm { --qty-h: 34px; --qty-btn-w: 34px; --qty-fs: 13.5px; --qty-radius: 8px; }
+    .qty--md { --qty-h: 44px; --qty-btn-w: 44px; --qty-fs: 16px; --qty-radius: 11px; }
+    .qty--lg { --qty-h: 56px; --qty-btn-w: 56px; --qty-fs: 20px; --qty-radius: 14px; }
+
+    /* Variants */
+    .qty--pill {
+      border-radius: 999px;
+      background: rgba(239, 227, 207, 0.05);
+    }
+
+    .qty--segmented {
+      gap: 4px;
+      border: 0;
+      background: transparent;
+      overflow: visible;
+    }
+
+    .qty--segmented .qty__btn {
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--qty-radius);
+      background: var(--surface-2);
+    }
+
+    .qty--segmented .qty__readout {
+      min-width: calc(var(--qty-h) * 1.25);
+      border: 1px solid var(--hairline);
+      border-radius: var(--qty-radius);
+      background: rgba(185, 128, 58, 0.08);
+    }
+
+    .qty__btn {
+      width: var(--qty-btn-w);
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: var(--cream);
+      transition: background-color 0.16s ease, transform 0.14s var(--ease-spring), color 0.16s ease;
+    }
+
+    .qty__btn:hover:not(:disabled) {
+      background: var(--accent-soft);
+      color: #f6ecdc;
+    }
+
+    .qty__btn:active:not(:disabled) {
+      transform: scale(0.9);
+      background: rgba(185, 128, 58, 0.28);
+    }
+
+    .qty__btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
+    }
+
+    .qty__readout {
+      position: relative;
+      min-width: calc(var(--qty-btn-w) * 1.15);
+      height: 100%;
+      padding: 0 10px;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+      font-variant-numeric: tabular-nums;
+      font-family: var(--serif);
+      font-size: var(--qty-fs);
+      font-weight: 500;
+    }
+
+    .qty--segmented .qty__readout {
+      border-left-width: 1px;
+      border-right-width: 1px;
+    }
+
+    .qty__val {
+      display: inline-block;
+      will-change: transform, opacity;
+    }
+
+    .qty__val.roll-up {
+      animation: qtyRollUp 0.28s var(--ease-spring) both;
+    }
+
+    .qty__val.roll-down {
+      animation: qtyRollDown 0.28s var(--ease-spring) both;
+    }
+
+    @keyframes qtyRollUp {
+      0% { transform: translateY(65%) scale(0.9); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    @keyframes qtyRollDown {
+      0% { transform: translateY(-65%) scale(0.9); opacity: 0; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* ========================================================================
+       3. PAGE LAYOUT
+       ======================================================================== */
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 36px 24px 72px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 40px;
+    }
+
+    .brand {
+      font-family: var(--serif);
+      font-size: 20px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      border: 1px solid rgba(185, 128, 58, 0.35);
+      background: rgba(185, 128, 58, 0.08);
+      padding: 5px 10px;
+      border-radius: 999px;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: stretch;
+      margin-bottom: 52px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 18px;
+      padding: 28px;
+    }
+
+    .hero-copy h1 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(34px, 4.5vw, 52px);
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+      margin-bottom: 14px;
+    }
+
+    .hero-copy p {
+      color: var(--muted);
+      font-size: 15.5px;
+      line-height: 1.6;
+      max-width: 50ch;
+      margin-bottom: 28px;
+    }
+
+    .stage-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      padding: 22px;
+      border-radius: 14px;
+      background: var(--stage);
+      border: 1px solid var(--hairline);
+    }
+
+    .stage-meta {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Configurator Controls */
+    .controls h2 {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 500;
+      margin-bottom: 18px;
+    }
+
+    .ctrl-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .ctrl {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .ctrl label {
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .ctrl select,
+    .ctrl input[type="number"] {
+      height: 38px;
+      border-radius: 9px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--stage);
+      color: var(--cream);
+      padding: 0 10px;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    .toggle-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 6px;
+    }
+
+    .toggle-row span {
+      font-size: 13.5px;
+      color: var(--cream);
+    }
+
+    .toggle-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Variants Grid */
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .section-head h2 {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 500;
+    }
+
+    .section-head span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .variants-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      margin-bottom: 44px;
+    }
+
+    .card-title {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .card-sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 20px;
+    }
+
+    .cart-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .item-name {
+      font-family: var(--serif);
+      font-size: 17px;
+    }
+
+    .item-price {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .subtotal {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-variant-numeric: tabular-nums;
+      color: var(--cream);
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .order-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--cream);
+    }
+
+    /* Snippet Box */
+    .snippet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .copy-btn {
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--stage);
+      font-family: var(--mono);
+      font-size: 12px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    pre {
+      background: var(--stage);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 18px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #e6d8c3;
+    }
+
+    @media (max-width: 860px) {
+      .hero, .variants-grid {
+        grid-template-columns: 1fr;
+      }
+      .stage-meta {
+        margin-left: 0;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand">Quantity</div>
+      <div class="badge">@youcefbnm · vanilla js</div>
+    </header>
+
+    <section class="hero">
+      <div class="panel hero-copy">
+        <h1>Tactile numeric stepping.</h1>
+        <p>
+          Spring-rolled tabular readouts, keyboard arrow support, clamping, and
+          step increments in a zero-dependency control.
+        </p>
+        <div class="stage-box">
+          <div id="playgroundQty" data-qty data-value="3" data-min="0" data-max="50" data-step="1"></div>
+          <div class="stage-meta" id="playgroundMeta">min 0 · max 50 · step 1</div>
+        </div>
+      </div>
+
+      <aside class="panel controls">
+        <h2>Playground Controls</h2>
+        <div class="ctrl-grid">
+          <div class="ctrl">
+            <label for="optSize">Size</label>
+            <select id="optSize">
+              <option value="sm">sm (34px)</option>
+              <option value="md" selected>md (44px)</option>
+              <option value="lg">lg (56px)</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label for="optStep">Step Increment</label>
+            <select id="optStep">
+              <option value="1" selected>1</option>
+              <option value="5">5</option>
+              <option value="10">10</option>
+            </select>
+          </div>
+          <div class="ctrl">
+            <label for="optMin">Min Bound</label>
+            <input id="optMin" type="number" value="0" />
+          </div>
+          <div class="ctrl">
+            <label for="optMax">Max Bound</label>
+            <input id="optMax" type="number" value="50" />
+          </div>
+          <div class="toggle-row">
+            <span>Disabled state</span>
+            <input id="optDisabled" type="checkbox" />
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <div class="section-head">
+      <h2>Real-World Variants</h2>
+      <span>Use ↑ / ↓ / ArrowLeft / ArrowRight when focused</span>
+    </div>
+
+    <section class="variants-grid">
+      <!-- 1. Compact Pill -->
+      <article class="panel">
+        <div class="card-title">Compact Pill</div>
+        <p class="card-sub">Rounded capsule for tight cards and quick drawers.</p>
+        <div data-qty data-variant="pill" data-size="sm" data-value="2" data-min="1" data-max="12"></div>
+      </article>
+
+      <!-- 2. Segmented Bar -->
+      <article class="panel">
+        <div class="card-title">Segmented Bar</div>
+        <p class="card-sub">Detached controls with an accentuated readout frame.</p>
+        <div data-qty data-variant="segmented" data-size="md" data-value="10" data-min="0" data-max="100" data-step="5"></div>
+      </article>
+
+      <!-- 3. E-Commerce Cart Row -->
+      <article class="panel">
+        <div class="card-title">E-Commerce Cart Row</div>
+        <p class="card-sub">Live unit price × quantity subtotal calculation.</p>
+        <div class="cart-row">
+          <div>
+            <div class="item-name">Stone Bowl Bibimbap</div>
+            <div class="item-price">$19.00 each</div>
+          </div>
+          <div id="cartQty" data-qty data-value="1" data-min="1" data-max="20"></div>
+          <div class="subtotal" id="cartSubtotal">$19.00</div>
+        </div>
+      </article>
+
+      <!-- 4. Kitchen / Order Stepper -->
+      <article class="panel">
+        <div class="card-title">Kitchen / Order Stepper</div>
+        <p class="card-sub">Synced multi-dish quantities with live order total.</p>
+        <div class="order-list">
+          <div class="order-item">
+            <span class="item-name">Steamer Dumplings <small class="item-price">($15)</small></span>
+            <div class="order-qty" data-price="15" data-qty data-size="sm" data-value="1" data-min="0" data-max="15"></div>
+          </div>
+          <div class="order-item">
+            <span class="item-name">Crunch Bucket <small class="item-price">($22)</small></span>
+            <div class="order-qty" data-price="22" data-qty data-size="sm" data-value="2" data-min="0" data-max="15"></div>
+          </div>
+        </div>
+        <div class="order-summary">
+          <span id="orderCount">3 items</span>
+          <strong id="orderTotal">$59.00</strong>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="snippet-head">
+        <div class="card-title" style="margin:0;">Markup Snippet</div>
+        <button class="copy-btn" id="copyBtn" type="button">Copy HTML</button>
+      </div>
+      <pre id="snippetCode">&lt;div data-qty data-variant="pill" data-size="md" data-value="1" data-min="0" data-max="20" data-step="1"&gt;&lt;/div&gt;</pre>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const MINUS_SVG = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 7h9"/></svg>`;
+      const PLUS_SVG  = `<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 2.5v9M2.5 7h9"/></svg>`;
+
+      function createQuantity(el) {
+        const state = {
+          value: Number(el.dataset.value ?? 1),
+          min: el.dataset.min !== undefined ? Number(el.dataset.min) : -Infinity,
+          max: el.dataset.max !== undefined ? Number(el.dataset.max) : Infinity,
+          step: Math.max(1, Number(el.dataset.step ?? 1)),
+          disabled: el.dataset.disabled === 'true',
+          size: el.dataset.size || 'md',
+          variant: el.dataset.variant || 'default',
+        };
+
+        const clamp = (n) => Math.min(state.max, Math.max(state.min, n));
+        state.value = clamp(state.value);
+
+        const root = document.createElement('div');
+        root.className = 'qty';
+        root.setAttribute('role', 'group');
+        root.setAttribute('aria-label', 'Quantity');
+
+        const decBtn = document.createElement('button');
+        decBtn.type = 'button';
+        decBtn.className = 'qty__btn';
+        decBtn.setAttribute('aria-label', 'Decrease quantity');
+        decBtn.innerHTML = MINUS_SVG;
+
+        const readout = document.createElement('div');
+        readout.className = 'qty__readout';
+        readout.tabIndex = 0;
+        readout.setAttribute('role', 'spinbutton');
+        readout.setAttribute('aria-label', 'Quantity value');
+
+        const valSpan = document.createElement('span');
+        valSpan.className = 'qty__val';
+        valSpan.textContent = String(state.value);
+        readout.appendChild(valSpan);
+
+        const incBtn = document.createElement('button');
+        incBtn.type = 'button';
+        incBtn.className = 'qty__btn';
+        incBtn.setAttribute('aria-label', 'Increase quantity');
+        incBtn.innerHTML = PLUS_SVG;
+
+        root.append(decBtn, readout, incBtn);
+        el.replaceChildren(root);
+
+        function syncClasses() {
+          root.className = [
+            'qty',
+            `qty--${state.size}`,
+            state.variant !== 'default' ? `qty--${state.variant}` : '',
+            state.disabled ? 'is-disabled' : '',
+          ].filter(Boolean).join(' ');
+
+          decBtn.disabled = state.disabled || state.value <= state.min;
+          incBtn.disabled = state.disabled || state.value >= state.max;
+          readout.tabIndex = state.disabled ? -1 : 0;
+          readout.setAttribute('aria-valuenow', String(state.value));
+          if (Number.isFinite(state.min)) readout.setAttribute('aria-valuemin', String(state.min));
+          if (Number.isFinite(state.max)) readout.setAttribute('aria-valuemax', String(state.max));
+        }
+
+        function setValue(next, { animate = true } = {}) {
+          const clamped = clamp(Number(next));
+          const prev = state.value;
+          state.value = clamped;
+          syncClasses();
+
+          if (clamped !== prev) {
+            valSpan.textContent = String(clamped);
+            if (animate) {
+              valSpan.classList.remove('roll-up', 'roll-down');
+              void valSpan.offsetWidth;
+              valSpan.classList.add(clamped > prev ? 'roll-up' : 'roll-down');
+            }
+            el.dispatchEvent(new CustomEvent('change', { detail: { value: clamped, prev } }));
+          }
+        }
+
+        decBtn.addEventListener('click', () => setValue(state.value - state.step));
+        incBtn.addEventListener('click', () => setValue(state.value + state.step));
+
+        readout.addEventListener('keydown', (e) => {
+          if (state.disabled) return;
+          if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            setValue(state.value + state.step);
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+            e.preventDefault();
+            setValue(state.value - state.step);
+          }
+        });
+
+        syncClasses();
+
+        return {
+          setValue,
+          getValue: () => state.value,
+          configure(patch) {
+            if (patch.size !== undefined) state.size = patch.size;
+            if (patch.step !== undefined) state.step = Math.max(1, Number(patch.step) || 1);
+            if (patch.min !== undefined) state.min = Number(patch.min);
+            if (patch.max !== undefined) state.max = Number(patch.max);
+            if (patch.disabled !== undefined) state.disabled = Boolean(patch.disabled);
+            setValue(state.value, { animate: false });
+          },
+        };
+      }
+
+      // Mount all [data-qty] instances
+      const instances = new Map();
+      document.querySelectorAll('[data-qty]').forEach((el) => {
+        instances.set(el, createQuantity(el));
+      });
+
+      // Playground configurator
+      const pgEl = document.getElementById('playgroundQty');
+      const pgApi = instances.get(pgEl);
+      const optSize = document.getElementById('optSize');
+      const optStep = document.getElementById('optStep');
+      const optMin = document.getElementById('optMin');
+      const optMax = document.getElementById('optMax');
+      const optDisabled = document.getElementById('optDisabled');
+      const pgMeta = document.getElementById('playgroundMeta');
+      const snippetCode = document.getElementById('snippetCode');
+
+      function updatePlayground() {
+        const min = Number(optMin.value);
+        const max = Number(optMax.value);
+        const step = Number(optStep.value);
+        const size = optSize.value;
+        const disabled = optDisabled.checked;
+
+        pgApi.configure({ min, max, step, size, disabled });
+        pgMeta.textContent = `min ${min} · max ${max} · step ${step}`;
+        snippetCode.textContent =
+          `<div data-qty data-size="${size}" data-value="${pgApi.getValue()}" data-min="${min}" data-max="${max}" data-step="${step}"${disabled ? ' data-disabled="true"' : ''}></div>`;
+      }
+
+      [optSize, optStep, optMin, optMax, optDisabled].forEach((input) => {
+        input.addEventListener('input', updatePlayground);
+        input.addEventListener('change', updatePlayground);
+      });
+      pgEl.addEventListener('change', updatePlayground);
+
+      // E-Commerce Cart subtotal
+      const cartEl = document.getElementById('cartQty');
+      const cartSubtotal = document.getElementById('cartSubtotal');
+      cartEl.addEventListener('change', (e) => {
+        cartSubtotal.textContent = `$${(e.detail.value * 19).toFixed(2)}`;
+      });
+
+      // Kitchen / Order Stepper summary
+      const orderEls = [...document.querySelectorAll('.order-qty')];
+      const orderCount = document.getElementById('orderCount');
+      const orderTotal = document.getElementById('orderTotal');
+
+      function updateOrderSummary() {
+        let count = 0;
+        let total = 0;
+        for (const el of orderEls) {
+          const val = instances.get(el).getValue();
+          const price = Number(el.dataset.price || 0);
+          count += val;
+          total += val * price;
+        }
+        orderCount.textContent = `${count} ${count === 1 ? 'item' : 'items'}`;
+        orderTotal.textContent = `$${total.toFixed(2)}`;
+      }
+      orderEls.forEach((el) => el.addEventListener('change', updateOrderSummary));
+      updateOrderSummary();
+
+      // Copy snippet
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.addEventListener('click', () => {
+        const text = snippetCode.textContent;
+        if (navigator.clipboard?.writeText) {
+          navigator.clipboard.writeText(text).catch(() => {});
+        }
+        copyBtn.textContent = 'Copied';
+        setTimeout(() => { copyBtn.textContent = 'Copy HTML'; }, 1400);
+      });
+    })();
+  </script>
+</body>
+</html>

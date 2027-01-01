@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zaika – Create your account</title>
+<style>
+:root{--bg:#0e0b0a;--card:#161110;--line:#2a201d;--text:#f4ebe4;--muted:#9a8a82;--red:#e8452c;--orange:#ff8a3d}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.wrap{display:grid;grid-template-columns:minmax(360px,520px) 1fr;min-height:100vh}
+
+/* LEFT: form */
+.left{display:flex;flex-direction:column;justify-content:center;padding:48px clamp(24px,5vw,72px)}
+.brand{font-weight:700;font-size:22px;letter-spacing:-.02em;margin-bottom:40px;display:flex;gap:10px;align-items:center}
+.brand i{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--orange),var(--red));display:inline-block}
+h1{font-size:34px;letter-spacing:-.03em;line-height:1.1}
+.sub{color:var(--muted);margin:10px 0 28px}
+.social{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.social button{background:var(--card);border:1px solid var(--line);color:var(--text);padding:11px;border-radius:10px;cursor:pointer;font-size:14px}
+.social button:hover{border-color:#4a3730}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:12px;margin-bottom:20px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+form{display:grid;gap:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px}
+input,select{width:100%;background:var(--card);border:1px solid var(--line);color:var(--text);padding:12px 14px;border-radius:10px;font-size:15px;outline:none;transition:border .2s,box-shadow .2s}
+input:focus,select:focus{border-color:var(--orange);box-shadow:0 0 0 3px #ff8a3d22}
+.err{color:#ff6b57;font-size:12px;margin-top:4px;min-height:14px}
+.diet{display:flex;gap:8px;flex-wrap:wrap}
+.diet label{margin:0;cursor:pointer}
+.diet input{display:none}
+.diet span{display:inline-block;padding:8px 14px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--text);background:var(--card)}
+.diet input:checked+span{background:linear-gradient(135deg,var(--orange),var(--red));border-color:transparent;color:#fff}
+.terms{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--muted)}
+.terms input{width:auto;margin-top:2px}
+.cta{background:linear-gradient(135deg,var(--orange),var(--red));border:0;color:#fff;font-weight:600;font-size:15px;padding:14px;border-radius:10px;cursor:pointer;transition:transform .15s,filter .2s}
+.cta:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.foot{margin-top:18px;color:var(--muted);font-size:14px}
+.foot a{color:var(--orange);text-decoration:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#fff;color:#111;padding:12px 18px;border-radius:10px;transition:.4s;font-size:14px}
+.toast.show{transform:translate(-50%,0);opacity:1}
+
+/* RIGHT: hills + retro monitor */
+.right{position:relative;overflow:hidden;background:linear-gradient(#2b0f12 0%,#7a1f1a 35%,#e8582c 62%,#ffb15c 80%)}
+.sun{position:absolute;left:50%;top:44%;width:260px;height:260px;border-radius:50%;transform:translateX(-50%);
+ background:radial-gradient(circle,#fff2c9,#ffb15c 55%,transparent 70%);filter:blur(2px);opacity:.9}
+.hill{position:absolute;left:-10%;right:-10%;border-radius:50% 50% 0 0/100% 100% 0 0}
+.h1{bottom:-8%;height:52%;background:linear-gradient(#a62a1d,#4a0f0e)}
+.h2{bottom:-14%;height:42%;left:-30%;right:20%;background:linear-gradient(#7d1d14,#2a0908)}
+.h3{bottom:-18%;height:36%;left:30%;right:-30%;background:linear-gradient(#5e1510,#1a0605)}
+.monitor{position:absolute;left:50%;top:50%;width:min(360px,70%);transform:translate(-50%,-52%) rotate(-3deg);
+ background:#d9cdb8;border-radius:18px;padding:18px 18px 28px;box-shadow:0 30px 60px #0008,inset 0 -6px 0 #b7a98f;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-50%,-55%) rotate(-2deg)}}
+.screen{background:#0b1a10;border-radius:10px;padding:16px;min-height:230px;font-family:ui-monospace,Menlo,monospace;color:#7dffa6;font-size:13px;line-height:1.7;
+ box-shadow:inset 0 0 40px #000;position:relative;overflow:hidden}
+.screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(transparent 0 2px,#00000030 2px 3px);pointer-events:none}
+.screen b{color:#ffd37d}
+.cursor{display:inline-block;width:8px;height:14px;background:#7dffa6;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.led{position:absolute;right:26px;bottom:10px;width:8px;height:8px;border-radius:50%;background:#ff5a3d;box-shadow:0 0 8px #ff5a3d}
+.stand{position:absolute;left:50%;top:calc(50% + 150px);width:120px;height:26px;background:#b7a98f;transform:translateX(-50%);border-radius:0 0 10px 10px}
+.quote{position:absolute;left:32px;bottom:28px;right:32px;color:#fff;font-size:15px;text-shadow:0 2px 12px #0008}
+.quote small{display:block;opacity:.75;margin-top:4px}
+
+@media (max-width:860px){.wrap{grid-template-columns:1fr}.right{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="left">
+    <div class="brand"><i></i>Zaika</div>
+    <h1>Create your account</h1>
+    <p class="sub">Garma-garam khana, aapke darwaze tak. 30 second mein sign up karein.</p>
+
+    <div class="social">
+      <button type="button">Google</button>
+      <button type="button">Phone OTP</button>
+    </div>
+    <div class="or">or use email</div>
+
+    <form id="f" novalidate>
+      <div class="row">
+        <div><label for="name">Full name</label><input id="name" placeholder="Aman Sharma" autocomplete="name"><div class="err"></div></div>
+        <div><label for="phone">Mobile</label><input id="phone" placeholder="98765 43210" inputmode="numeric" autocomplete="tel"><div class="err"></div></div>
+      </div>
+      <div><label for="email">Email</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email"><div class="err"></div></div>
+      <div><label for="pass">Password</label><input id="pass" type="password" placeholder="Min 8 characters" autocomplete="new-password"><div class="err"></div></div>
+      <div><label for="addr">Delivery address</label><input id="addr" placeholder="Flat, street, city, pincode" autocomplete="street-address"><div class="err"></div></div>
+      <div>
+        <label>Food preference</label>
+        <div class="diet">
+          <label><input type="radio" name="diet" value="veg" checked><span>🥗 Veg</span></label>
+          <label><input type="radio" name="diet" value="nonveg"><span>🍗 Non-veg</span></label>
+          <label><input type="radio" name="diet" value="vegan"><span>🌱 Vegan</span></label>
+        </div>
+      </div>
+      <label class="terms"><input type="checkbox" id="terms"> Main Terms &amp; Privacy Policy se sehmat hoon.</label>
+      <div class="err" id="termsErr"></div>
+      <button class="cta" type="submit">Create account</button>
+    </form>
+    <p class="foot">Pehle se account hai? <a href="login.html">Log in</a></p>
+  </section>
+
+  <section class="right" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="hill h1"></div><div class="hill h2"></div><div class="hill h3"></div>
+    <div class="stand"></div>
+    <div class="monitor">
+      <div class="screen">
+        &gt; zaika --new-order<br>
+        <b>1x</b> Paneer Butter Masala<br>
+        <b>2x</b> Butter Naan<br>
+        <b>1x</b> Masala Chai<br>
+        ------------------------<br>
+        ETA: <b>28 min</b> · Status: cooking<br>
+        &gt; <span class="cursor"></span>
+      </div>
+      <div class="led"></div>
+    </div>
+    <div class="quote">“Order kiya, chai ban rahi thi, aur main sign up bhi kar chuka tha.”<small>— Zaika customer</small></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const f = document.getElementById('f');
+const $ = id => document.getElementById(id);
+const rules = {
+  name:  v => v.trim().length >= 3 || 'Poora naam likhein',
+  phone: v => /^[6-9]\d{9}$/.test(v.replace(/\s/g,'')) || '10-digit valid mobile number daalein',
+  email: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'Valid email daalein',
+  pass:  v => v.length >= 8 || 'Kam se kam 8 characters',
+  addr:  v => v.trim().length >= 10 || 'Poora address daalein'
+};
+function check(id){
+  const el = $(id), r = rules[id](el.value), box = el.parentElement.querySelector('.err');
+  box.textContent = r === true ? '' : r;
+  return r === true;
+}
+Object.keys(rules).forEach(id => $(id).addEventListener('blur', () => check(id)));
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  let ok = Object.keys(rules).map(check).every(Boolean);
+  $('termsErr').textContent = $('terms').checked ? '' : 'Terms accept karna zaroori hai';
+  if (!ok || !$('terms').checked) return;
+
+  const payload = {
+    fullName: $('name').value.trim(),
+    phone: $('phone').value.replace(/\s/g,''),
+    email: $('email').value.trim(),
+    password: $('pass').value,
+    address: $('addr').value.trim(),
+    diet: f.diet.value
+  };
+  try {
+    const res = await fetch('/api/auth/register', {
+      method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error((await res.json().catch(()=>({}))).message || 'Signup failed');
+    toast('Account ban gaya! 🎉 Redirecting…');
+    setTimeout(() => location.href = 'menu.html', 1200);
+  } catch (err) { toast(err.message); }
+});
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2600); }
+</script>
+</body>
+</html>

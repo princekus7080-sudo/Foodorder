@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seoul Street — Place Order</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@400;500;600&family=Inter:wght@400;500;600&family=Montserrat:wght@500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --stage: #0c0b0b;
+      --surface: #141211;
+      --surface-2: #1c1917;
+      --glow: #2e2c2b;
+      --cream: #efe3cf;
+      --accent: #b9803a;
+      --accent-soft: rgba(185, 128, 58, 0.16);
+      --muted: #958a80;
+      --hairline: rgba(239, 227, 207, 0.16);
+      --hairline-strong: rgba(239, 227, 207, 0.32);
+      --btn-ink: #16120f;
+      --danger: #d96b52;
+      --ok: #8ab88a;
+      --serif: 'Gelasio', Georgia, serif;
+      --caps: 'Montserrat', Arial, sans-serif;
+      --sans: 'Inter', Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background:
+        radial-gradient(65% 55% at 85% 0%, rgba(185, 128, 58, 0.12), transparent 65%),
+        radial-gradient(50% 45% at 15% 100%, rgba(46, 44, 43, 0.55), transparent 70%),
+        var(--stage);
+      color: var(--cream);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    button { background: none; border: 0; cursor: pointer; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(12px);
+      background: rgba(12, 11, 11, 0.82);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-family: var(--serif);
+      font-size: 20px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill-btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline-strong);
+      font-family: var(--caps);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--cream);
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+    }
+
+    .page-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .eyebrow {
+      font-family: var(--caps);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-weight: 500;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.05;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 14px;
+      max-width: 440px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 24px;
+    }
+
+    .panel + .panel { margin-top: 20px; }
+
+    .panel-title {
+      font-family: var(--caps);
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .item-list { display: flex; flex-direction: column; gap: 16px; }
+
+    .item-card {
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+    }
+
+    .item-name {
+      font-family: var(--serif);
+      font-size: 19px;
+      font-weight: 500;
+    }
+
+    .item-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .item-price {
+      font-family: var(--serif);
+      font-size: 18px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .item-controls {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .seg-group {
+      display: inline-flex;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .seg-btn {
+      padding: 7px 11px;
+      font-size: 12px;
+      color: var(--cream);
+      background: transparent;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .seg-btn + .seg-btn { border-left: 1px solid var(--hairline); }
+
+    .seg-btn[aria-pressed="true"] {
+      background: #8a6a3c;
+      color: #f6ecdc;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--hairline-strong);
+      border-radius: 10px;
+      height: 36px;
+      overflow: hidden;
+    }
+
+    .stepper button {
+      width: 34px;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: var(--cream);
+      transition: background 0.15s;
+    }
+
+    .stepper button:hover:not(:disabled) { background: rgba(239, 227, 207, 0.08); }
+    .stepper button:disabled { opacity: 0.35; cursor: not-allowed; }
+
+    .qty-window {
+      min-width: 34px;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-family: var(--serif);
+      font-size: 15px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .qty-val {
+      display: inline-block;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+    }
+
+    .qty-val.pop {
+      transform: translateY(-4px) scale(1.12);
+    }
+
+    .remove-btn {
+      font-size: 12px;
+      color: var(--muted);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .remove-btn:hover { color: var(--danger); }
+
+    .note-input {
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background: var(--stage);
+      font-size: 12.5px;
+    }
+
+    .note-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .add-catalog {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .add-catalog span {
+      font-size: 12px;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .mode-btn {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      font-family: var(--caps);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: all 0.2s;
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--cream);
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .field-grid { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .field input, .field textarea {
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--hairline-strong);
+      background: var(--stage);
+      font-size: 14px;
+    }
+
+    .field input:focus, .field textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .field input.invalid, .field textarea.invalid {
+      border-color: var(--danger);
+    }
+
+    .err-msg {
+      color: var(--danger);
+      font-size: 12px;
+      min-height: 16px;
+    }
+
+    .breakdown {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 16px 0;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+      margin-bottom: 18px;
+      font-size: 14px;
+    }
+
+    .breakdown-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+    }
+
+    .breakdown-row.total {
+      color: var(--cream);
+      font-family: var(--serif);
+      font-size: 22px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--hairline);
+    }
+
+    .place-btn {
+      width: 100%;
+      height: 54px;
+      border-radius: 12px;
+      background: var(--cream);
+      color: var(--btn-ink);
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.15s, opacity 0.2s, background 0.2s;
+    }
+
+    .place-btn:hover:not(:disabled) { background: #f7efe2; }
+    .place-btn:active:not(:disabled) { transform: scale(0.985); }
+    .place-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(22, 18, 15, 0.25);
+      border-top-color: var(--btn-ink);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+
+    .place-btn.loading .spinner { display: inline-block; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      border: 1px dashed var(--hairline);
+      border-radius: 12px;
+    }
+
+    .history-list { display: flex; flex-direction: column; gap: 10px; }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      font-size: 13px;
+    }
+
+    .history-item button {
+      color: var(--accent);
+      font-size: 12px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    /* Receipt Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.74);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .receipt {
+      width: 100%;
+      max-width: 520px;
+      max-height: 90vh;
+      overflow: auto;
+      background: #f6efe2;
+      color: #16120f;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+    }
+
+    .receipt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 1.5px dashed rgba(22, 18, 15, 0.25);
+      padding-bottom: 16px;
+      margin-bottom: 16px;
+    }
+
+    .receipt-brand {
+      font-family: var(--serif);
+      font-size: 20px;
+      letter-spacing: 0.22em;
+    }
+
+    .receipt-id {
+      font-family: var(--caps);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      color: #6b5842;
+      margin-top: 4px;
+    }
+
+    .receipt-rows { display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+    .receipt-row { display: flex; justify-content: space-between; gap: 12px; }
+    .receipt-sub { font-size: 12px; color: #5f5346; }
+
+    .receipt-total {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1.5px dashed rgba(22, 18, 15, 0.25);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--serif);
+      font-size: 22px;
+    }
+
+    .receipt-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .r-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 11px 14px;
+      border-radius: 9px;
+      font-family: var(--caps);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      border: 1px solid rgba(22, 18, 15, 0.28);
+    }
+
+    .r-btn.primary {
+      background: #16120f;
+      color: #f6efe2;
+      border-color: #16120f;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--surface-2);
+      color: var(--cream);
+      border: 1px solid var(--accent);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 60;
+    }
+
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media print {
+      body * { visibility: hidden; }
+      .modal-backdrop, .modal-backdrop * { visibility: visible; }
+      .modal-backdrop { position: static; background: none; padding: 0; }
+      .receipt { box-shadow: none; max-height: none; }
+      .receipt-actions { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">Seoul Street</div>
+      <div class="topbar-actions">
+        <button class="pill-btn" id="openHistoryBtn" type="button">History (<span id="historyCount">0</span>)</button>
+        <button class="pill-btn" id="resetDemoBtn" type="button">Reset Cart</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">Checkout &amp; Kitchen Ticket</div>
+        <h1>Place Order</h1>
+      </div>
+      <p class="sub">Adjust quantities, pick a glaze or dipping sauce, choose pickup or delivery, and generate a printable ticket.</p>
+    </div>
+
+    <div class="grid">
+      <section>
+        <div class="panel">
+          <div class="panel-title">
+            <span>Your Order</span>
+            <span id="itemCountLabel">0 items</span>
+          </div>
+          <div class="item-list" id="cartList"></div>
+
+          <div class="add-catalog" id="addCatalog">
+            <span>Add dish:</span>
+          </div>
+        </div>
+
+        <div class="panel" id="historyPanel">
+          <div class="panel-title">
+            <span>Recent Orders (localStorage)</span>
+            <button type="button" class="remove-btn" id="clearHistoryBtn">Clear</button>
+          </div>
+          <div class="history-list" id="historyList"></div>
+        </div>
+      </section>
+
+      <aside class="panel">
+        <div class="panel-title"><span>Fulfillment &amp; Details</span></div>
+
+        <div class="mode-toggle" role="group" aria-label="Fulfillment mode">
+          <button class="mode-btn" type="button" data-mode="pickup" aria-pressed="true">Pickup</button>
+          <button class="mode-btn" type="button" data-mode="delivery" aria-pressed="false">Delivery</button>
+        </div>
+
+        <form id="orderForm" novalidate>
+          <div class="field-grid">
+            <div class="field">
+              <label for="customerName">Full name *</label>
+              <input id="customerName" name="customerName" type="text" placeholder="Ji-hoon Park" required />
+              <div class="err-msg" id="errName"></div>
+            </div>
+            <div class="field">
+              <label for="customerPhone">Phone *</label>
+              <input id="customerPhone" name="customerPhone" type="tel" placeholder="+1 555 019 2834" required />
+              <div class="err-msg" id="errPhone"></div>
+            </div>
+            <div class="field full" id="addressField" style="display:none;">
+              <label for="customerAddress">Delivery address *</label>
+              <input id="customerAddress" name="customerAddress" type="text" placeholder="412 Mercer St, Apt 4B" />
+              <div class="err-msg" id="errAddress"></div>
+            </div>
+            <div class="field full">
+              <label for="kitchenNote">Kitchen note (allergies, spice, utensils)</label>
+              <textarea id="kitchenNote" name="kitchenNote" rows="2" placeholder="Extra sesame seeds, no cilantro..."></textarea>
+            </div>
+          </div>
+
+          <div class="breakdown">
+            <div class="breakdown-row"><span>Subtotal</span><span id="subtotalVal">$0.00</span></div>
+            <div class="breakdown-row"><span id="feeLabel">Pickup fee</span><span id="feeVal">$0.00</span></div>
+            <div class="breakdown-row"><span>Tax (8.875%)</span><span id="taxVal">$0.00</span></div>
+            <div class="breakdown-row total"><span>Total</span><span id="totalVal">$0.00</span></div>
+          </div>
+
+          <button class="place-btn" id="placeOrderBtn" type="submit">
+            <span class="spinner" aria-hidden="true"></span>
+            <span id="placeOrderLabel">Place Order</span>
+          </button>
+        </form>
+      </aside>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
+    <div class="receipt" id="receiptBox">
+      <div class="receipt-head">
+        <div>
+          <div class="receipt-brand">SEOUL STREET</div>
+          <div class="receipt-id" id="receiptId">ORDER #SS-0000</div>
+        </div>
+        <button type="button" class="r-btn" id="closeReceiptBtn" style="flex:0 0 auto;min-width:auto;padding:6px 10px;">Close</button>
+      </div>
+      <div id="receiptMeta" class="receipt-sub" style="margin-bottom:14px;"></div>
+      <div class="receipt-rows" id="receiptItems"></div>
+      <div class="receipt-total"><span>Total Paid</span><span id="receiptTotal">$0.00</span></div>
+      <div class="receipt-actions">
+        <button type="button" class="r-btn" id="copyReceiptBtn">Copy Receipt</button>
+        <button type="button" class="r-btn primary" id="printReceiptBtn">Print Ticket</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'seoul_street_orders_v1';
+      const TAX_RATE = 0.08875;
+      const DELIVERY_FEE = 4.5;
+      const MIN_QTY = 1;
+      const MAX_QTY = 9;
+
+      const CATALOG = [
+        {
+          id: 'bibimbap',
+          name: 'The Stone Bowl',
+          subtitle: 'Sizzling rice · Bulgogi beef · Gochujang',
+          price: 19,
+          options: ['Mild', 'Medium', 'Fire']
+        },
+        {
+          id: 'dumplings',
+          name: 'The Steamer',
+          subtitle: 'Pork & chive · 12 pieces',
+          price: 15,
+          options: ['Chili Soy', 'Black Vinegar', 'Sesame']
+        },
+        {
+          id: 'chicken',
+          name: 'The Crunch Bucket',
+          subtitle: 'Double fried · 8 pieces',
+          price: 22,
+          options: ['Soy Garlic', 'Yangnyeom', 'Honey Butter']
+        }
+      ];
+
+      let state = {
+        mode: 'pickup',
+        items: [
+          { uid: 'bibimbap-1', id: 'bibimbap', qty: 1, option: 'Medium', note: '' },
+          { uid: 'chicken-1', id: 'chicken', qty: 1, option: 'Soy Garlic', note: '' }
+        ]
+      };
+
+      const el = {
+        cartList: document.getElementById('cartList'),
+        addCatalog: document.getElementById('addCatalog'),
+        itemCountLabel: document.getElementById('itemCountLabel'),
+        subtotalVal: document.getElementById('subtotalVal'),
+        feeLabel: document.getElementById('feeLabel'),
+        feeVal: document.getElementById('feeVal'),
+        taxVal: document.getElementById('taxVal'),
+        totalVal: document.getElementById('totalVal'),
+        addressField: document.getElementById('addressField'),
+        orderForm: document.getElementById('orderForm'),
+        placeOrderBtn: document.getElementById('placeOrderBtn'),
+        placeOrderLabel: document.getElementById('placeOrderLabel'),
+        historyList: document.getElementById('historyList'),
+        historyCount: document.getElementById('historyCount'),
+        clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+        openHistoryBtn: document.getElementById('openHistoryBtn'),
+        historyPanel: document.getElementById('historyPanel'),
+        resetDemoBtn: document.getElementById('resetDemoBtn'),
+        receiptModal: document.getElementById('receiptModal'),
+        receiptId: document.getElementById('receiptId'),
+        receiptMeta: document.getElementById('receiptMeta'),
+        receiptItems: document.getElementById('receiptItems'),
+        receiptTotal: document.getElementById('receiptTotal'),
+        closeReceiptBtn: document.getElementById('closeReceiptBtn'),
+        copyReceiptBtn: document.getElementById('copyReceiptBtn'),
+        printReceiptBtn: document.getElementById('printReceiptBtn'),
+        toast: document.getElementById('toast')
+      };
+
+      let activeReceipt = null;
+      let toastTimer = null;
+
+      const fmt = (n) => `$${n.toFixed(2)}`;
+
+      function showToast(msg) {
+        el.toast.textContent = msg;
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2400);
+      }
+
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistory(orders) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(orders.slice(0, 12)));
+        } catch {
+          // Ignore storage quota errors
+        }
+      }
+
+      function getDish(id) {
+        return CATALOG.find((d) => d.id === id) || CATALOG[0];
+      }
+
+      function calcTotals() {
+        const subtotal = state.items.reduce((sum, item) => sum + getDish(item.id).price * item.qty, 0);
+        const fee = state.items.length === 0 ? 0 : (state.mode === 'delivery' ? DELIVERY_FEE : 0);
+        const tax = subtotal * TAX_RATE;
+        const total = subtotal + fee + tax;
+        return { subtotal, fee, tax, total };
+      }
+
+      function renderCatalogButtons() {
+        el.addCatalog.innerHTML = '<span>Add dish:</span>';
+        CATALOG.forEach((dish) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pill-btn';
+          btn.textContent = `+ ${dish.name} ($${dish.price})`;
+          btn.addEventListener('click', () => {
+            state.items.push({
+              uid: `${dish.id}-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+              id: dish.id,
+              qty: 1,
+              option: dish.options[0],
+              note: ''
+            });
+            renderCart();
+            showToast(`Added ${dish.name}`);
+          });
+          el.addCatalog.appendChild(btn);
+        });
+      }
+
+      function renderCart() {
+        const totalQty = state.items.reduce((s, i) => s + i.qty, 0);
+        el.itemCountLabel.textContent = `${totalQty} ${totalQty === 1 ? 'item' : 'items'}`;
+
+        if (state.items.length === 0) {
+          el.cartList.innerHTML = '<div class="empty-state">Your order is empty. Add a dish below to continue.</div>';
+        } else {
+          el.cartList.innerHTML = '';
+          state.items.forEach((item) => {
+            const dish = getDish(item.id);
+            const card = document.createElement('div');
+            card.className = 'item-card';
+
+            const info = document.createElement('div');
+            info.innerHTML = `<div class="item-name">${dish.name}</div><div class="item-meta">${dish.subtitle}</div>`;
+
+            const price = document.createElement('div');
+            price.className = 'item-price';
+            price.textContent = fmt(dish.price * item.qty);
+
+            const controls = document.createElement('div');
+            controls.className = 'item-controls';
+
+            const seg = document.createElement('div');
+            seg.className = 'seg-group';
+            dish.options.forEach((opt) => {
+              const b = document.createElement('button');
+              b.type = 'button';
+              b.className = 'seg-btn';
+              b.textContent = opt;
+              b.setAttribute('aria-pressed', String(item.option === opt));
+              b.addEventListener('click', () => {
+                item.option = opt;
+                renderCart();
+              });
+              seg.appendChild(b);
+            });
+
+            const rightControls = document.createElement('div');
+            rightControls.style.display = 'flex';
+            rightControls.style.alignItems = 'center';
+            rightControls.style.gap = '10px';
+
+            const stepper = document.createElement('div');
+            stepper.className = 'stepper';
+
+            const dec = document.createElement('button');
+            dec.type = 'button';
+            dec.setAttribute('aria-label', `Decrease ${dish.name} quantity`);
+            dec.textContent = '−';
+            dec.disabled = item.qty <= MIN_QTY;
+
+            const qtyWin = document.createElement('div');
+            qtyWin.className = 'qty-window';
+            const qtyVal = document.createElement('span');
+            qtyVal.className = 'qty-val';
+            qtyVal.textContent = String(item.qty);
+            qtyWin.appendChild(qtyVal);
+
+            const inc = document.createElement('button');
+            inc.type = 'button';
+            inc.setAttribute('aria-label', `Increase ${dish.name} quantity`);
+            inc.textContent = '+';
+            inc.disabled = item.qty >= MAX_QTY;
+
+            const bumpQty = (delta) => {
+              const next = Math.min(MAX_QTY, Math.max(MIN_QTY, item.qty + delta));
+              if (next === item.qty) return;
+              item.qty = next;
+              renderCart();
+              const target = el.cartList.querySelector(`[data-uid="${item.uid}"] .qty-val`);
+              if (target) {
+                target.classList.add('pop');
+                setTimeout(() => target.classList.remove('pop'), 180);
+              }
+            };
+
+            dec.addEventListener('click', () => bumpQty(-1));
+            inc.addEventListener('click', () => bumpQty(1));
+
+            stepper.append(dec, qtyWin, inc);
+
+            const rem = document.createElement('button');
+            rem.type = 'button';
+            rem.className = 'remove-btn';
+            rem.textContent = 'Remove';
+            rem.addEventListener('click', () => {
+              state.items = state.items.filter((i) => i.uid !== item.uid);
+              renderCart();
+            });
+
+            rightControls.append(stepper, rem);
+            controls.append(seg, rightControls);
+
+            const noteInput = document.createElement('input');
+            noteInput.type = 'text';
+            noteInput.className = 'note-input';
+            noteInput.style.gridColumn = '1 / -1';
+            noteInput.placeholder = `Item note for ${dish.name} (optional)...`;
+            noteInput.value = item.note;
+            noteInput.addEventListener('input', (e) => {
+              item.note = e.target.value;
+            });
+
+            card.dataset.uid = item.uid;
+            card.append(info, price, controls, noteInput);
+            el.cartList.appendChild(card);
+          });
+        }
+
+        const { subtotal, fee, tax, total } = calcTotals();
+        el.subtotalVal.textContent = fmt(subtotal);
+        el.feeLabel.textContent = state.mode === 'delivery' ? 'Delivery fee' : 'Pickup fee';
+        el.feeVal.textContent = fmt(fee);
+        el.taxVal.textContent = fmt(tax);
+        el.totalVal.textContent = fmt(total);
+        el.placeOrderBtn.disabled = state.items.length === 0 || el.placeOrderBtn.classList.contains('loading');
+      }
+
+      function renderHistory() {
+        const orders = loadHistory();
+        el.historyCount.textContent = String(orders.length);
+        if (orders.length === 0) {
+          el.historyList.innerHTML = '<div class="item-meta">No saved orders yet.</div>';
+          return;
+        }
+        el.historyList.innerHTML = '';
+        orders.forEach((ord) => {
+          const row = document.createElement('div');
+          row.className = 'history-item';
+          row.innerHTML = `
+            <div>
+              <strong>${ord.id}</strong> · <span class="item-meta">${ord.mode.toUpperCase()} · ${fmt(ord.total)}</span>
+              <div class="item-meta">${new Date(ord.createdAt).toLocaleString()}</div>
+            </div>
+          `;
+          const viewBtn = document.createElement('button');
+          viewBtn.type = 'button';
+          viewBtn.textContent = 'Receipt';
+          viewBtn.addEventListener('click', () => openReceipt(ord));
+          row.appendChild(viewBtn);
+          el.historyList.appendChild(row);
+        });
+      }
+
+      function openReceipt(order) {
+        activeReceipt = order;
+        el.receiptId.textContent = `ORDER ${order.id}`;
+        el.receiptMeta.textContent = `${order.mode.toUpperCase()} · ${order.customer.name} (${order.customer.phone})${order.customer.address ? ` · ${order.customer.address}` : ''}`;
+        el.receiptItems.innerHTML = order.items.map((i) => `
+          <div>
+            <div class="receipt-row">
+              <span>${i.qty}× ${i.name} (${i.option})</span>
+              <strong>${fmt(i.price * i.qty)}</strong>
+            </div>
+            ${i.note ? `<div class="receipt-sub">Note: ${i.note}</div>` : ''}
+          </div>
+        `).join('') + `
+          <div class="receipt-row receipt-sub" style="margin-top:6px;"><span>Fee</span><span>${fmt(order.fee)}</span></div>
+          <div class="receipt-row receipt-sub"><span>Tax</span><span>${fmt(order.tax)}</span></div>
+          ${order.kitchenNote ? `<div class="receipt-sub">Kitchen: ${order.kitchenNote}</div>` : ''}
+        `;
+        el.receiptTotal.textContent = fmt(order.total);
+        el.receiptModal.classList.add('open');
+      }
+
+      function validateForm() {
+        const nameEl = document.getElementById('customerName');
+        const phoneEl = document.getElementById('customerPhone');
+        const addrEl = document.getElementById('customerAddress');
+        const errName = document.getElementById('errName');
+        const errPhone = document.getElementById('errPhone');
+        const errAddress = document.getElementById('errAddress');
+
+        let ok = true;
+        [nameEl, phoneEl, addrEl].forEach((i) => i.classList.remove('invalid'));
+        errName.textContent = '';
+        errPhone.textContent = '';
+        errAddress.textContent = '';
+
+        if (!nameEl.value.trim()) {
+          nameEl.classList.add('invalid');
+          errName.textContent = 'Name is required.';
+          ok = false;
+        }
+        if (phoneEl.value.trim().length < 7) {
+          phoneEl.classList.add('invalid');
+          errPhone.textContent = 'Enter a valid phone number.';
+          ok = false;
+        }
+        if (state.mode === 'delivery' && !addrEl.value.trim()) {
+          addrEl.classList.add('invalid');
+          errAddress.textContent = 'Delivery address is required.';
+          ok = false;
+        }
+        return ok;
+      }
+
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.mode = btn.dataset.mode;
+          document.querySelectorAll('.mode-btn').forEach((b) => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          el.addressField.style.display = state.mode === 'delivery' ? 'flex' : 'none';
+          renderCart();
+        });
+      });
+
+      el.orderForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (state.items.length === 0) {
+          showToast('Add at least one dish first.');
+          return;
+        }
+        if (!validateForm()) return;
+
+        el.placeOrderBtn.classList.add('loading');
+        el.placeOrderBtn.disabled = true;
+        el.placeOrderLabel.textContent = 'Sending to Kitchen...';
+
+        setTimeout(() => {
+          const { subtotal, fee, tax, total } = calcTotals();
+          const order = {
+            id: `SS-${Math.floor(1000 + Math.random() * 9000)}`,
+            createdAt: new Date().toISOString(),
+            mode: state.mode,
+            customer: {
+              name: document.getElementById('customerName').value.trim(),
+              phone: document.getElementById('customerPhone').value.trim(),
+              address: state.mode === 'delivery' ? document.getElementById('customerAddress').value.trim() : ''
+            },
+            kitchenNote: document.getElementById('kitchenNote').value.trim(),
+            items: state.items.map((i) => {
+              const d = getDish(i.id);
+              return { name: d.name, option: i.option, qty: i.qty, price: d.price, note: i.note };
+            }),
+            subtotal,
+            fee,
+            tax,
+            total
+          };
+
+          const orders = loadHistory();
+          orders.unshift(order);
+          saveHistory(orders);
+          renderHistory();
+
+          el.placeOrderBtn.classList.remove('loading');
+          el.placeOrderLabel.textContent = 'Place Order';
+          renderCart();
+          openReceipt(order);
+          showToast(`Order ${order.id} confirmed`);
+        }, 650);
+      });
+
+      el.closeReceiptBtn.addEventListener('click', () => el.receiptModal.classList.remove('open'));
+      el.receiptModal.addEventListener('click', (e) => {
+        if (e.target === el.receiptModal) el.receiptModal.classList.remove('open');
+      });
+
+      el.printReceiptBtn.addEventListener('click', () => window.print());
+
+      el.copyReceiptBtn.addEventListener('click', () => {
+        if (!activeReceipt) return;
+        const lines = [
+          `SEOUL STREET — ${activeReceipt.id}`,
+          `Mode: ${activeReceipt.mode.toUpperCase()}`,
+          `Customer: ${activeReceipt.customer.name} (${activeReceipt.customer.phone})`,
+          ...activeReceipt.items.map((i) => `- ${i.qty}x ${i.name} [${i.option}] ${fmt(i.price * i.qty)}`),
+          `Total: ${fmt(activeReceipt.total)}`
+        ].join('\n');
+
+        const ta = document.createElement('textarea');
+        ta.value = lines;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Receipt copied to clipboard');
+      });
+
+      el.clearHistoryBtn.addEventListener('click', () => {
+        saveHistory([]);
+        renderHistory();
+        showToast('Order history cleared');
+      });
+
+      el.openHistoryBtn.addEventListener('click', () => {
+        el.historyPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      el.resetDemoBtn.addEventListener('click', () => {
+        state.items = [
+          { uid: 'bibimbap-1', id: 'bibimbap', qty: 1, option: 'Medium', note: '' },
+          { uid: 'chicken-1', id: 'chicken', qty: 1, option: 'Soy Garlic', note: '' }
+        ];
+        renderCart();
+        showToast('Cart reset to default');
+      });
+
+      renderCatalogButtons();
+      renderCart();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>

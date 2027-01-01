@@ -1,0 +1,1714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Seoul Street — Dish Orbit Carousel</title>
+
+  <!-- Google Fonts: Gelasio, Montserrat & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Gelasio:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=Montserrat:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS & LUXURY CULINARY THEME
+       ========================================================================== */
+    :root {
+      --stage: #0c0b0b;
+      --surface: #141211;
+      --surface-elevated: #1b1817;
+      --glow: #2e2c2b;
+      --cream: #efe3cf;
+      --cream-soft: rgba(239, 227, 207, 0.82);
+      --muted: #9b9085;
+      --accent: #b9803a;
+      --accent-bright: #e0aa62;
+      --accent-dim: rgba(185, 128, 58, 0.22);
+      --hairline: rgba(239, 227, 207, 0.16);
+      --hairline-strong: rgba(239, 227, 207, 0.34);
+
+      --serif: 'Gelasio', Georgia, serif;
+      --caps: 'Montserrat', Arial, sans-serif;
+      --sans: 'Inter', Arial, sans-serif;
+
+      --ease-orbit: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-snap: cubic-bezier(0.65, 0, 0.35, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+      background-color: var(--stage);
+      color: var(--cream);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    /* Ambient Studio Lighting */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(185, 128, 58, 0.12) 0%, transparent 46%),
+        radial-gradient(circle at 86% 12%, rgba(46, 44, 43, 0.55) 0%, transparent 50%),
+        radial-gradient(circle at 12% 88%, rgba(185, 128, 58, 0.07) 0%, transparent 45%),
+        linear-gradient(180deg, #0c0b0b 0%, #090808 100%);
+    }
+
+    /* ==========================================================================
+       2. TOP NAVIGATION & BAG TRIGGER
+       ========================================================================== */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px clamp(18px, 4vw, 48px);
+      background: rgba(12, 11, 11, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(185, 128, 58, 0.55);
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 35% 30%, rgba(224, 170, 98, 0.25), transparent 70%);
+    }
+
+    .brand-name {
+      font-family: var(--serif);
+      font-size: clamp(16px, 1.5vw, 21px);
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-family: var(--caps);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--accent-bright);
+      text-transform: uppercase;
+      display: none;
+    }
+
+    @media (min-width: 900px) {
+      .brand-sub {
+        display: block;
+      }
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .pill-hint {
+      font-family: var(--caps);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      display: none;
+    }
+
+    @media (min-width: 1120px) {
+      .pill-hint {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+    }
+
+    .bag-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 999px;
+      background: rgba(239, 227, 207, 0.06);
+      border: 1px solid var(--hairline-strong);
+      font-family: var(--caps);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      transition: background 0.25s ease, border-color 0.25s ease, transform 0.2s ease;
+    }
+
+    .bag-btn:hover {
+      background: rgba(185, 128, 58, 0.16);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .bag-count {
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #0c0b0b;
+      font-family: var(--sans);
+      font-size: 11.5px;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    /* ==========================================================================
+       3. CATEGORY FILTER BAR
+       ========================================================================== */
+    .filter-bar {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 18px clamp(16px, 4vw, 48px) 6px;
+    }
+
+    .filter-pill {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--hairline);
+      background: rgba(20, 18, 17, 0.72);
+      font-family: var(--caps);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      transition: all 0.28s var(--ease-orbit);
+    }
+
+    .filter-pill:hover {
+      color: var(--cream);
+      border-color: var(--hairline-strong);
+    }
+
+    .filter-pill.active {
+      color: #0c0b0b;
+      background: var(--cream);
+      border-color: var(--cream);
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(185, 128, 58, 0.24);
+    }
+
+    /* ==========================================================================
+       4. MAIN ORBITAL STAGE + SPOTLIGHT INSPECTOR LAYOUT
+       ========================================================================== */
+    .orbit-layout {
+      position: relative;
+      z-index: 10;
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 16px clamp(16px, 4vw, 48px) 28px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: clamp(24px, 4vw, 56px);
+      align-items: center;
+      min-height: calc(100vh - 150px);
+    }
+
+    @media (max-width: 1040px) {
+      .orbit-layout {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        min-height: auto;
+      }
+    }
+
+    /* Left: Interactive Dish Orbit Ring */
+    .orbit-stage-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px 0;
+    }
+
+    .orbit-stage {
+      position: relative;
+      width: min(86vw, 560px);
+      height: min(86vw, 560px);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      touch-action: pan-y;
+      cursor: grab;
+      user-select: none;
+    }
+
+    .orbit-stage.dragging {
+      cursor: grabbing;
+    }
+
+    /* Decorative Guide Rings & Ticks */
+    .ring-outer {
+      position: absolute;
+      inset: 6%;
+      border-radius: 50%;
+      border: 1px dashed rgba(239, 227, 207, 0.18);
+      pointer-events: none;
+    }
+
+    .ring-mid {
+      position: absolute;
+      inset: 21%;
+      border-radius: 50%;
+      border: 1px solid rgba(185, 128, 58, 0.34);
+      box-shadow:
+        0 0 60px rgba(185, 128, 58, 0.12),
+        inset 0 0 40px rgba(185, 128, 58, 0.08);
+      pointer-events: none;
+    }
+
+    .ring-ticks {
+      position: absolute;
+      inset: 3%;
+      width: 94%;
+      height: 94%;
+      pointer-events: none;
+      opacity: 0.45;
+    }
+
+    /* Orbiting Dish Nodes */
+    .orbit-nodes {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .orbit-node {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: clamp(58px, 9.5vw, 84px);
+      height: clamp(58px, 9.5vw, 84px);
+      margin-left: calc(clamp(58px, 9.5vw, 84px) / -2);
+      margin-top: calc(clamp(58px, 9.5vw, 84px) / -2);
+      border-radius: 50%;
+      pointer-events: auto;
+      transition:
+        box-shadow 0.3s ease,
+        border-color 0.3s ease,
+        opacity 0.35s ease,
+        filter 0.35s ease;
+      will-change: transform;
+    }
+
+    .orbit-node .node-frame {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(239, 227, 207, 0.25);
+      background: var(--surface);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      position: relative;
+    }
+
+    .orbit-node img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .orbit-node .node-badge {
+      position: absolute;
+      bottom: -4px;
+      right: -4px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--hairline-strong);
+      font-family: var(--caps);
+      font-size: 9.5px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      color: var(--cream);
+    }
+
+    .orbit-node.active .node-frame {
+      border-color: var(--accent-bright);
+      box-shadow:
+        0 0 0 4px rgba(185, 128, 58, 0.25),
+        0 18px 40px rgba(0, 0, 0, 0.85);
+    }
+
+    .orbit-node.active .node-badge {
+      background: var(--accent);
+      color: #0c0b0b;
+      border-color: var(--accent-bright);
+    }
+
+    .orbit-node.filtered-dim {
+      opacity: 0.24;
+      filter: grayscale(0.75);
+    }
+
+    /* Central Focal Spotlight */
+    .spotlight {
+      position: relative;
+      z-index: 5;
+      width: clamp(195px, 34vw, 290px);
+      height: clamp(195px, 34vw, 290px);
+      border-radius: 50%;
+      padding: 10px;
+      background: radial-gradient(circle at 30% 25%, rgba(224, 170, 98, 0.26), rgba(12, 11, 11, 0.92) 72%);
+      border: 1px solid rgba(185, 128, 58, 0.55);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.88),
+        0 0 90px rgba(185, 128, 58, 0.18);
+      display: grid;
+      place-items: center;
+    }
+
+    .spotlight-img-wrap {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      overflow: hidden;
+      position: relative;
+      background: var(--surface);
+    }
+
+    .spotlight-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.65s var(--ease-orbit), opacity 0.35s ease;
+    }
+
+    .spotlight-img-wrap.switching img {
+      transform: scale(0.92) rotate(-4deg);
+      opacity: 0.35;
+    }
+
+    .spotlight-tag {
+      position: absolute;
+      bottom: -14px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid rgba(185, 128, 58, 0.6);
+      font-family: var(--caps);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent-bright);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+
+    /* Orbit Controls Row */
+    .orbit-controls {
+      margin-top: 24px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .orbit-nav-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline-strong);
+      background: rgba(20, 18, 17, 0.85);
+      display: grid;
+      place-items: center;
+      transition: all 0.25s var(--ease-orbit);
+    }
+
+    .orbit-nav-btn:hover {
+      border-color: var(--accent-bright);
+      background: rgba(185, 128, 58, 0.2);
+      transform: scale(1.06);
+    }
+
+    .orbit-counter {
+      font-family: var(--caps);
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: var(--cream-soft);
+      min-width: 96px;
+      text-align: center;
+    }
+
+    /* ==========================================================================
+       5. RIGHT: EDITORIAL DISH INSPECTOR CARD
+       ========================================================================== */
+    .inspector {
+      padding: clamp(22px, 3vw, 38px);
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(27, 24, 23, 0.88), rgba(14, 12, 11, 0.94));
+      border: 1px solid var(--hairline);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(18px);
+    }
+
+    .inspector-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-family: var(--caps);
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .inspector-cat {
+      color: var(--accent-bright);
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--accent-dim);
+      border: 1px solid rgba(185, 128, 58, 0.35);
+    }
+
+    .inspector-meta {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dish-title {
+      font-family: var(--serif);
+      font-size: clamp(28px, 3.4vw, 44px);
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.01em;
+      margin-bottom: 12px;
+    }
+
+    .dish-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .dish-price {
+      font-family: var(--serif);
+      font-size: 32px;
+      color: var(--cream);
+    }
+
+    .dish-korean {
+      font-family: var(--caps);
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .dish-desc {
+      font-size: 15px;
+      line-height: 1.62;
+      color: var(--cream-soft);
+      margin-bottom: 20px;
+    }
+
+    /* Spice / Taste Meter */
+    .meter-box {
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: rgba(12, 11, 11, 0.65);
+      border: 1px solid var(--hairline);
+      margin-bottom: 18px;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--caps);
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+
+    .meter-head strong {
+      color: var(--cream);
+      font-weight: 600;
+    }
+
+    .meter-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(239, 227, 207, 0.12);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 60%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), #e35d3b);
+      transition: width 0.55s var(--ease-orbit);
+    }
+
+    /* Ingredient Chips */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--cream-soft);
+      background: rgba(239, 227, 207, 0.05);
+      border: 1px solid var(--hairline);
+    }
+
+    /* Stepper + Add to Order */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 136px;
+      height: 52px;
+      padding: 0 12px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline-strong);
+      background: rgba(12, 11, 11, 0.72);
+    }
+
+    .stepper button {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      transition: background 0.2s ease;
+    }
+
+    .stepper button:hover {
+      background: rgba(239, 227, 207, 0.12);
+    }
+
+    .stepper span {
+      font-family: var(--serif);
+      font-size: 18px;
+      min-width: 24px;
+      text-align: center;
+    }
+
+    .add-btn {
+      flex: 1 1 210px;
+      height: 52px;
+      padding: 0 26px;
+      border-radius: 12px;
+      background: var(--cream);
+      color: #14110e;
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: transform 0.2s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .add-btn:hover {
+      background: #fff7ea;
+      box-shadow: 0 14px 32px rgba(239, 227, 207, 0.18);
+    }
+
+    .add-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* ==========================================================================
+       6. COMPACT 10-ITEM ORBITAL STRIP
+       ========================================================================== */
+    .strip-section {
+      position: relative;
+      z-index: 10;
+      max-width: 1420px;
+      margin: 0 auto;
+      padding: 8px clamp(16px, 4vw, 48px) 44px;
+    }
+
+    .strip-label {
+      font-family: var(--caps);
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .strip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+    }
+
+    .strip-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 14px;
+      background: rgba(20, 18, 17, 0.78);
+      border: 1px solid var(--hairline);
+      text-align: left;
+      transition: all 0.25s var(--ease-orbit);
+    }
+
+    .strip-card:hover {
+      border-color: var(--hairline-strong);
+      transform: translateY(-2px);
+    }
+
+    .strip-card.active {
+      border-color: var(--accent-bright);
+      background: rgba(185, 128, 58, 0.16);
+    }
+
+    .strip-card.filtered-dim {
+      opacity: 0.32;
+    }
+
+    .strip-card img {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+
+    .strip-info {
+      min-width: 0;
+    }
+
+    .strip-title {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--cream);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .strip-sub {
+      font-family: var(--caps);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: var(--accent-bright);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       7. SLIDE-OUT ORDER BAG DRAWER & TOAST
+       ========================================================================== */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(6px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .bag-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 70;
+      width: min(92vw, 410px);
+      background: #131110;
+      border-left: 1px solid var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.4s var(--ease-orbit);
+      box-shadow: -24px 0 70px rgba(0, 0, 0, 0.75);
+    }
+
+    .bag-drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      padding: 22px 24px;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-head h2 {
+      font-family: var(--serif);
+      font-size: 24px;
+      font-weight: 500;
+    }
+
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--hairline);
+      display: grid;
+      place-items: center;
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bag-empty {
+      margin: auto;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .bag-item {
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px;
+      border-radius: 14px;
+      background: rgba(239, 227, 207, 0.04);
+      border: 1px solid var(--hairline);
+    }
+
+    .bag-item img {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+    }
+
+    .bag-item-title {
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .bag-item-price {
+      font-family: var(--serif);
+      font-size: 14px;
+      color: var(--accent-bright);
+      margin-top: 2px;
+    }
+
+    .bag-qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .bag-qty-controls button {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline-strong);
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+
+    .drawer-foot {
+      padding: 20px 24px 26px;
+      border-top: 1px solid var(--hairline);
+      background: #0e0c0c;
+    }
+
+    .subtotal-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 16px;
+    }
+
+    .subtotal-row span {
+      font-family: var(--caps);
+      font-size: 11.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .subtotal-row strong {
+      font-family: var(--serif);
+      font-size: 26px;
+      color: var(--cream);
+    }
+
+    .drawer-actions {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+    }
+
+    .clear-btn {
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--hairline-strong);
+      font-family: var(--caps);
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .checkout-btn {
+      height: 48px;
+      border-radius: 12px;
+      background: var(--cream);
+      color: #14110e;
+      font-family: var(--serif);
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 24px);
+      z-index: 90;
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: #1b1714;
+      border: 1px solid var(--accent-bright);
+      color: var(--cream);
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.35s var(--ease-orbit);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Top Navigation -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#e0aa62" stroke-width="1.8">
+          <circle cx="12" cy="12" r="9" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-name">Seoul Street</div>
+        <div class="brand-sub">Dish Orbit Carousel · 10 Signatures</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="pill-hint">Drag · Wheel · ← → Keys</div>
+      <button type="button" class="bag-btn" id="openBagBtn" aria-label="Open order bag">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+          <path d="M6 7h12l-1 13H7L6 7z" />
+          <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+        </svg>
+        <span>Bag</span>
+        <span class="bag-count" id="bagCount">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Category Filter Pills -->
+  <nav class="filter-bar" aria-label="Dish categories">
+    <button type="button" class="filter-pill active" data-filter="All">All (10)</button>
+    <button type="button" class="filter-pill" data-filter="Bowls">Bowls</button>
+    <button type="button" class="filter-pill" data-filter="Mains">Mains</button>
+    <button type="button" class="filter-pill" data-filter="Street Food">Street Food</button>
+    <button type="button" class="filter-pill" data-filter="Desserts/Drinks">Desserts/Drinks</button>
+  </nav>
+
+  <!-- Main Orbital Stage + Inspector -->
+  <main class="orbit-layout">
+    <!-- Orbit Carousel -->
+    <section class="orbit-stage-wrap" aria-label="Interactive dish orbit carousel">
+      <div class="orbit-stage" id="orbitStage">
+        <svg class="ring-ticks" id="ringTicks" viewBox="0 0 200 200" aria-hidden="true"></svg>
+        <div class="ring-outer" aria-hidden="true"></div>
+        <div class="ring-mid" aria-hidden="true"></div>
+
+        <div class="orbit-nodes" id="orbitNodes"></div>
+
+        <div class="spotlight">
+          <div class="spotlight-img-wrap" id="spotlightWrap">
+            <img id="spotlightImg" src="" alt="" />
+          </div>
+          <div class="spotlight-tag" id="spotlightTag">01 · BOWLS</div>
+        </div>
+      </div>
+
+      <div class="orbit-controls">
+        <button type="button" class="orbit-nav-btn" id="prevBtn" aria-label="Previous dish">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M19 12H5M11 6l-6 6 6 6" />
+          </svg>
+        </button>
+        <div class="orbit-counter" id="orbitCounter">01 / 10</div>
+        <button type="button" class="orbit-nav-btn" id="nextBtn" aria-label="Next dish">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M13 6l6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Spotlight Details Inspector -->
+    <aside class="inspector" aria-live="polite">
+      <div class="inspector-top">
+        <span class="inspector-cat" id="dishCategory">Bowls</span>
+        <div class="inspector-meta">
+          <span id="dishRating">★ 4.9</span>
+          <span>·</span>
+          <span id="dishPrep">12 min</span>
+        </div>
+      </div>
+
+      <h1 class="dish-title" id="dishTitle">Truffle Dolsot Bibimbap</h1>
+
+      <div class="dish-price-row">
+        <span class="dish-price" id="dishPrice">$19</span>
+        <span class="dish-korean" id="dishKorean">트러플 돌솥 비빔밥</span>
+      </div>
+
+      <p class="dish-desc" id="dishDesc"></p>
+
+      <div class="meter-box">
+        <div class="meter-head">
+          <span>Heat &amp; Taste Profile</span>
+          <strong id="dishSpiceLabel">Medium Heat</strong>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill" id="dishSpiceBar"></div>
+        </div>
+      </div>
+
+      <div class="chips" id="dishChips"></div>
+
+      <div class="action-row">
+        <div class="stepper">
+          <button type="button" id="qtyMinus" aria-label="Decrease quantity">−</button>
+          <span id="qtyValue">1</span>
+          <button type="button" id="qtyPlus" aria-label="Increase quantity">+</button>
+        </div>
+
+        <button type="button" class="add-btn" id="addToOrderBtn">
+          <span>Add to Order</span>
+          <span id="addPriceTag">$19</span>
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Compact 10-Item Orbital Strip -->
+  <section class="strip-section" aria-label="All 10 dishes">
+    <div class="strip-label">Complete Orbit Index — Select any dish to center</div>
+    <div class="strip-grid" id="stripGrid"></div>
+  </section>
+
+  <!-- Slide-out Order Bag Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="bag-drawer" id="bagDrawer" aria-label="Order bag">
+    <div class="drawer-head">
+      <h2>Your Order</h2>
+      <button type="button" class="close-btn" id="closeBagBtn" aria-label="Close order bag">✕</button>
+    </div>
+    <div class="drawer-body" id="bagBody"></div>
+    <div class="drawer-foot">
+      <div class="subtotal-row">
+        <span>Subtotal</span>
+        <strong id="bagSubtotal">$0.00</strong>
+      </div>
+      <div class="drawer-actions">
+        <button type="button" class="clear-btn" id="clearBagBtn">Clear</button>
+        <button type="button" class="checkout-btn" id="checkoutBtn">Place Order</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ========================================================================
+         1. 10 SIGNATURE DISHES DATA
+         ======================================================================== */
+      const DISHES = [
+        {
+          id: 1,
+          title: 'Truffle Dolsot Bibimbap',
+          category: 'Bowls',
+          price: 19,
+          rating: '4.9',
+          prep: '14 min',
+          spice: 62,
+          spiceLabel: 'Warm Gochujang Heat',
+          desc: 'Scorched stone-pot rice layered with marinated bulgogi, crisp namul greens, black truffle oil, and a glossy egg yolk.',
+          ingredients: ['Black Truffle Oil', 'Bulgogi Beef', 'Gochujang', 'Egg Yolk', 'Crispy Rice'],
+          image: 'https://images.unsplash.com/photo-1553163147-622ab57be1c7?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 2,
+          title: 'Pork & Chive Mandu Steamer',
+          category: 'Street Food',
+          price: 15,
+          rating: '4.8',
+          prep: '10 min',
+          spice: 35,
+          spiceLabel: 'Mild · Chili Soy Dip',
+          desc: 'Hand-pleated dumplings steamed over bamboo with heirloom garlic chives, ginger broth, and toasted sesame chili soy.',
+          ingredients: ['Heritage Pork', 'Garlic Chives', 'Sesame Soy', 'Ginger', 'Scallions'],
+          image: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 3,
+          title: 'Soy Garlic Crunch Bucket',
+          category: 'Mains',
+          price: 22,
+          rating: '5.0',
+          prep: '16 min',
+          spice: 28,
+          spiceLabel: 'Savory · Umami Glaze',
+          desc: 'Twice-fried crisp chicken tossed in aged soy, caramelized garlic reduction, pickled radish, and roasted sesame.',
+          ingredients: ['Double-Fried Chicken', 'Aged Soy', 'Roasted Garlic', 'Pickled Daikon', 'Sesame'],
+          image: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 4,
+          title: 'Gochujang Glazed Pork Belly',
+          category: 'Mains',
+          price: 24,
+          rating: '4.9',
+          prep: '18 min',
+          spice: 78,
+          spiceLabel: 'Bold Chili Glaze',
+          desc: 'Char-seared thick-cut pork belly lacquered in smoky fermented chili paste, pear reduction, and charred spring onions.',
+          ingredients: ['Pork Belly', 'Fermented Chili', 'Asian Pear', 'Charred Scallion', 'Perilla'],
+          image: 'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 5,
+          title: 'Kimchi Jjigae Claypot',
+          category: 'Bowls',
+          price: 18,
+          rating: '4.9',
+          prep: '15 min',
+          spice: 85,
+          spiceLabel: 'Fiery Claypot',
+          desc: 'Bubbling stew of two-year aged mugeunji kimchi, silken tofu, smoked pork shoulder, and aromatic anchovy dashi.',
+          ingredients: ['Aged Kimchi', 'Silken Tofu', 'Dashi Broth', 'Smoked Pork', 'Green Chili'],
+          image: 'https://images.unsplash.com/photo-1583224964978-2257b960c3d3?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 6,
+          title: 'Honey Butter Fried Chicken',
+          category: 'Mains',
+          price: 21,
+          rating: '4.8',
+          prep: '15 min',
+          spice: 20,
+          spiceLabel: 'Sweet & Salty Crunch',
+          desc: 'Shattering-crisp boneless cuts glazed with acacia honey, cultured butter dust, and crushed roasted almonds.',
+          ingredients: ['Acacia Honey', 'Cultured Butter', 'Crispy Tenders', 'Almonds', 'Sea Salt'],
+          image: 'https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 7,
+          title: 'Tteokbokki Rose Rice Cakes',
+          korean: '로제 떡볶이',
+          category: 'Street Food',
+          price: 14,
+          rating: '4.7',
+          prep: '11 min',
+          spice: 58,
+          spiceLabel: 'Creamy Chili',
+          desc: 'Chewy cylinder rice cakes simmered in a velvety gochujang-cream emulsion with fish cake ribbons and parmesan.',
+          ingredients: ['Rice Cakes', 'Rosé Chili Cream', 'Eomuk', 'Scallions', 'Sesame'],
+          image: 'https://images.unsplash.com/photo-1635363638580-c2809d049eee?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 8,
+          title: 'Japchae Glass Noodle Bowl',
+          category: 'Bowls',
+          price: 17,
+          rating: '4.8',
+          prep: '12 min',
+          spice: 15,
+          spiceLabel: 'Gentle Sweet-Savory',
+          desc: 'Springy sweet potato starch noodles wok-tossed with shiitake mushrooms, julienned carrots, spinach, and sesame oil.',
+          ingredients: ['Dangmyeon Noodles', 'Shiitake', 'Spinach', 'Carrot', 'Sesame Oil'],
+          image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 9,
+          title: 'Black Sesame Bingsu',
+          category: 'Desserts/Drinks',
+          price: 12,
+          rating: '4.9',
+          prep: '6 min',
+          spice: 0,
+          spiceLabel: 'Chilled Nutty Dessert',
+          desc: 'Feather-light condensed milk shaved ice crowned with roasted black sesame cream, mochi cubes, and kinako crumble.',
+          ingredients: ['Black Sesame', 'Snow Milk Ice', 'Mochi', 'Kinako', 'Condensed Milk'],
+          image: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=900&q=80'
+        },
+        {
+          id: 10,
+          title: 'Yuzu Ginger Highball',
+          category: 'Desserts/Drinks',
+          price: 9,
+          rating: '4.8',
+          prep: '3 min',
+          spice: 22,
+          spiceLabel: 'Bright Citrus Fizz',
+          desc: 'Zero-proof botanical refresher blending fragrant Korean yuzu marmalade, cold-pressed ginger, and sparkling water.',
+          ingredients: ['Korean Yuzu', 'Fresh Ginger', 'Sparkling Water', 'Mint', 'Citrus Peel'],
+          image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=80'
+        }
+      ];
+
+      /* ========================================================================
+         2. SVG FALLBACK GENERATOR (IF AN EXTERNAL IMAGE FAILS TO LOAD)
+         ======================================================================== */
+      function fallbackDataUri(label, code) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+          <defs>
+            <radialGradient id="g" cx="50%" cy="40%" r="65%">
+              <stop offset="0%" stop-color="#2c2219"/>
+              <stop offset="100%" stop-color="#110f0e"/>
+            </radialGradient>
+          </defs>
+          <rect width="400" height="400" fill="url(#g)"/>
+          <circle cx="200" cy="200" r="145" fill="none" stroke="#b9803a" stroke-width="2" stroke-dasharray="6 6" opacity="0.6"/>
+          <text x="200" y="182" text-anchor="middle" fill="#e0aa62" font-family="Georgia,serif" font-size="44">${code}</text>
+          <text x="200" y="226" text-anchor="middle" fill="#efe3cf" font-family="Arial,sans-serif" font-size="16" letter-spacing="3">${label.slice(0, 18).toUpperCase()}</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+      }
+
+      /* ========================================================================
+         3. STATE & DOM REFERENCES
+         ======================================================================== */
+      let activeIndex = 0;
+      let activeFilter = 'All';
+      let currentQty = 1;
+      let currentAngle = 0;
+      let targetAngle = 0;
+      let bag = [];
+
+      const orbitStage = document.getElementById('orbitStage');
+      const orbitNodesEl = document.getElementById('orbitNodes');
+      const ringTicksEl = document.getElementById('ringTicks');
+      const stripGridEl = document.getElementById('stripGrid');
+
+      const spotlightWrap = document.getElementById('spotlightWrap');
+      const spotlightImg = document.getElementById('spotlightImg');
+      const spotlightTag = document.getElementById('spotlightTag');
+      const orbitCounter = document.getElementById('orbitCounter');
+
+      const dishCategory = document.getElementById('dishCategory');
+      const dishRating = document.getElementById('dishRating');
+      const dishPrep = document.getElementById('dishPrep');
+      const dishTitle = document.getElementById('dishTitle');
+      const dishPrice = document.getElementById('dishPrice');
+      const dishKorean = document.getElementById('dishKorean');
+      const dishDesc = document.getElementById('dishDesc');
+      const dishSpiceLabel = document.getElementById('dishSpiceLabel');
+      const dishSpiceBar = document.getElementById('dishSpiceBar');
+      const dishChips = document.getElementById('dishChips');
+      const qtyValue = document.getElementById('qtyValue');
+      const addPriceTag = document.getElementById('addPriceTag');
+
+      const bagCountEl = document.getElementById('bagCount');
+      const bagDrawer = document.getElementById('bagDrawer');
+      const drawerBackdrop = document.getElementById('drawerBackdrop');
+      const bagBody = document.getElementById('bagBody');
+      const bagSubtotal = document.getElementById('bagSubtotal');
+      const toastEl = document.getElementById('toast');
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2400);
+      }
+
+      /* ========================================================================
+         4. BUILD ORBIT TICKS, NODES & STRIP
+         ======================================================================== */
+      function buildTicks() {
+        const lines = [];
+        for (let i = 0; i < 60; i++) {
+          const deg = i * 6;
+          const isMajor = i % 6 === 0;
+          const r1 = isMajor ? 89 : 93;
+          const r2 = 98;
+          const rad = (deg * Math.PI) / 180;
+          const x1 = 100 + r1 * Math.cos(rad);
+          const y1 = 100 + r1 * Math.sin(rad);
+          const x2 = 100 + r2 * Math.cos(rad);
+          const y2 = 100 + r2 * Math.sin(rad);
+          lines.push(
+            `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#efe3cf" stroke-width="${isMajor ? 1.2 : 0.6}" stroke-opacity="${isMajor ? 0.65 : 0.28}" />`
+          );
+        }
+        ringTicksEl.innerHTML = lines.join('');
+      }
+
+      const nodeElements = [];
+      const stripElements = [];
+
+      function buildNodesAndStrip() {
+        orbitNodesEl.innerHTML = '';
+        stripGridEl.innerHTML = '';
+
+        DISHES.forEach((dish, idx) => {
+          const numStr = String(idx + 1).padStart(2, '0');
+          const fallback = fallbackDataUri(dish.title, numStr);
+
+          // Orbit node
+          const node = document.createElement('button');
+          node.type = 'button';
+          node.className = 'orbit-node';
+          node.setAttribute('aria-label', `Select ${dish.title}`);
+          node.innerHTML = `
+            <div class="node-frame">
+              <img src="${dish.image}" alt="${dish.title}" loading="lazy" />
+            </div>
+            <span class="node-badge">${numStr}</span>
+          `;
+          const nodeImg = node.querySelector('img');
+          nodeImg.addEventListener('error', () => {
+            nodeImg.src = fallback;
+          });
+          node.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectDish(idx);
+          });
+          orbitNodesEl.appendChild(node);
+          nodeElements.push(node);
+
+          // Compact strip card
+          const card = document.createElement('button');
+          card.type = 'button';
+          card.className = 'strip-card';
+          card.innerHTML = `
+            <img src="${dish.image}" alt="${dish.title}" loading="lazy" />
+            <div class="strip-info">
+              <div class="strip-title">${numStr}. ${dish.title}</div>
+              <div class="strip-sub">$${dish.price} · ${dish.category}</div>
+            </div>
+          `;
+          const cardImg = card.querySelector('img');
+          cardImg.addEventListener('error', () => {
+            cardImg.src = fallback;
+          });
+          card.addEventListener('click', () => selectDish(idx));
+          stripGridEl.appendChild(card);
+          stripElements.push(card);
+        });
+      }
+
+      /* ========================================================================
+         5. ORBIT ANIMATION LOOP (SMOOTH INTERPOLATION)
+         ======================================================================== */
+      function updateNodeTransforms() {
+        const radius = orbitStage.clientWidth * 0.415;
+        const step = 360 / DISHES.length;
+
+        DISHES.forEach((dish, idx) => {
+          const angleDeg = currentAngle + idx * step - 90;
+          const rad = (angleDeg * Math.PI) / 180;
+          const x = Math.cos(rad) * radius;
+          const y = Math.sin(rad) * radius;
+
+          // Subtle 3D-feel depth scaling based on vertical position
+          const normY = (Math.sin(rad) + 1) / 2;
+          const isActive = idx === activeIndex;
+          const scale = isActive ? 1.16 : 0.78 + normY * 0.22;
+
+          const node = nodeElements[idx];
+          node.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
+          node.style.zIndex = isActive ? 12 : Math.round(2 + normY * 6);
+          node.classList.toggle('active', isActive);
+
+          const matchesFilter = activeFilter === 'All' || dish.category === activeFilter;
+          node.classList.toggle('filtered-dim', !matchesFilter && !isActive);
+
+          const strip = stripElements[idx];
+          strip.classList.toggle('active', isActive);
+          strip.classList.toggle('filtered-dim', !matchesFilter && !isActive);
+        });
+      }
+
+      function tickOrbit() {
+        currentAngle += (targetAngle - currentAngle) * 0.11;
+        updateNodeTransforms();
+        requestAnimationFrame(tickOrbit);
+      }
+
+      /* ========================================================================
+         6. SELECTION, INSPECTOR SYNC & FILTERING
+         ======================================================================== */
+      function shortestAngleDelta(fromDeg, toDeg) {
+        let diff = ((toDeg - fromDeg) % 360 + 540) % 360 - 180;
+        return diff;
+      }
+
+      function selectDish(idx, directionHint = null) {
+        const total = DISHES.length;
+        const wrappedIdx = ((idx % total) + total) % total;
+        const step = 360 / total;
+        const desiredAngle = -wrappedIdx * step;
+
+        if (directionHint === 'next') {
+          targetAngle = currentAngle - step;
+        } else if (directionHint === 'prev') {
+          targetAngle = currentAngle + step;
+        } else {
+          const delta = shortestAngleDelta(
+            ((targetAngle % 360) + 360) % 360,
+            ((desiredAngle % 360) + 360) % 360
+          );
+          targetAngle += delta;
+        }
+
+        activeIndex = wrappedIdx;
+        currentQty = 1;
+        renderInspector();
+      }
+
+      function renderInspector() {
+        const dish = DISHES[activeIndex];
+        const numStr = String(activeIndex + 1).padStart(2, '0');
+        const fallback = fallbackDataUri(dish.title, numStr);
+
+        spotlightWrap.classList.add('switching');
+        setTimeout(() => {
+          spotlightImg.src = dish.image;
+          spotlightImg.alt = dish.title;
+          spotlightImg.onerror = () => {
+            spotlightImg.src = fallback;
+          };
+          spotlightWrap.classList.remove('switching');
+        }, 120);
+
+        spotlightTag.textContent = `${numStr} · ${dish.category.toUpperCase()}`;
+        orbitCounter.textContent = `${numStr} / 10`;
+
+        dishCategory.textContent = dish.category;
+        dishRating.textContent = `★ ${dish.rating}`;
+        dishPrep.textContent = dish.prep;
+        dishTitle.textContent = dish.title;
+        dishPrice.textContent = `$${dish.price}`;
+        dishKorean.textContent = dish.korean;
+        dishDesc.textContent = dish.desc;
+        dishSpiceLabel.textContent = dish.spiceLabel;
+        dishSpiceBar.style.width = `${Math.max(8, dish.spice)}%`;
+
+        dishChips.innerHTML = dish.ingredients
+          .map((ing) => `<span class="chip">${ing}</span>`)
+          .join('');
+
+        qtyValue.textContent = String(currentQty);
+        addPriceTag.textContent = `$${dish.price * currentQty}`;
+      }
+
+      // Filter pills
+      document.querySelectorAll('.filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach((p) => p.classList.remove('active'));
+          pill.classList.add('active');
+          activeFilter = pill.dataset.filter;
+
+          if (activeFilter !== 'All') {
+            const currentDish = DISHES[activeIndex];
+            if (currentDish.category !== activeFilter) {
+              const firstMatch = DISHES.findIndex((d) => d.category === activeFilter);
+              if (firstMatch !== -1) selectDish(firstMatch);
+            }
+          }
+          updateNodeTransforms();
+          showToast(`Showing ${activeFilter === 'All' ? 'all 10 dishes' : activeFilter}`);
+        });
+      });
+
+      /* ========================================================================
+         7. NAVIGATION: BUTTONS, KEYS, WHEEL & DRAG-TO-ORBIT
+         ======================================================================== */
+      document.getElementById('prevBtn').addEventListener('click', () => {
+        selectDish(activeIndex - 1, 'prev');
+      });
+
+      document.getElementById('nextBtn').addEventListener('click', () => {
+        selectDish(activeIndex + 1, 'next');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (bagDrawer.classList.contains('open')) {
+          if (e.key === 'Escape') toggleBag(false);
+          return;
+        }
+        if (e.key === 'ArrowRight') selectDish(activeIndex + 1, 'next');
+        if (e.key === 'ArrowLeft') selectDish(activeIndex - 1, 'prev');
+      });
+
+      // Mouse wheel on orbit stage
+      let wheelLock = 0;
+      orbitStage.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          const now = Date.now();
+          if (now - wheelLock < 260) return;
+          const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+          if (Math.abs(delta) < 12) return;
+          wheelLock = now;
+          if (delta > 0) selectDish(activeIndex + 1, 'next');
+          else selectDish(activeIndex - 1, 'prev');
+        },
+        { passive: false }
+      );
+
+      // Drag / pointer swipe to rotate orbit
+      let isDragging = false;
+      let dragStartX = 0;
+      let dragStartAngle = 0;
+
+      orbitStage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.orbit-node')) return;
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartAngle = targetAngle;
+        orbitStage.classList.add('dragging');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        targetAngle = dragStartAngle + dx * 0.35;
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        orbitStage.classList.remove('dragging');
+        const step = 360 / DISHES.length;
+        const nearestIdx = Math.round(-targetAngle / step);
+        selectDish(nearestIdx);
+      });
+
+      /* ========================================================================
+         8. STEPPER & ORDER BAG DRAWER
+         ======================================================================== */
+      document.getElementById('qtyMinus').addEventListener('click', () => {
+        currentQty = Math.max(1, currentQty - 1);
+        qtyValue.textContent = String(currentQty);
+        addPriceTag.textContent = `$${DISHES[activeIndex].price * currentQty}`;
+      });
+
+      document.getElementById('qtyPlus').addEventListener('click', () => {
+        currentQty = Math.min(9, currentQty + 1);
+        qtyValue.textContent = String(currentQty);
+        addPriceTag.textContent = `$${DISHES[activeIndex].price * currentQty}`;
+      });
+
+      document.getElementById('addToOrderBtn').addEventListener('click', () => {
+        const dish = DISHES[activeIndex];
+        const existing = bag.find((item) => item.id === dish.id);
+        if (existing) {
+          existing.qty = Math.min(20, existing.qty + currentQty);
+        } else {
+          bag.push({ ...dish, qty: currentQty });
+        }
+        renderBag();
+        showToast(`Added ${currentQty} × ${dish.title}`);
+        currentQty = 1;
+        qtyValue.textContent = '1';
+        addPriceTag.textContent = `$${dish.price}`;
+      });
+
+      function toggleBag(open) {
+        bagDrawer.classList.toggle('open', open);
+        drawerBackdrop.classList.toggle('open', open);
+      }
+
+      document.getElementById('openBagBtn').addEventListener('click', () => toggleBag(true));
+      document.getElementById('closeBagBtn').addEventListener('click', () => toggleBag(false));
+      drawerBackdrop.addEventListener('click', () => toggleBag(false));
+
+      function renderBag() {
+        const totalItems = bag.reduce((sum, item) => sum + item.qty, 0);
+        const subtotal = bag.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+        bagCountEl.textContent = String(totalItems);
+        bagSubtotal.textContent = `$${subtotal.toFixed(2)}`;
+
+        if (bag.length === 0) {
+          bagBody.innerHTML =
+            '<div class="bag-empty">Your order bag is empty.<br/>Orbit the carousel and add any of the 10 dishes.</div>';
+          return;
+        }
+
+        bagBody.innerHTML = bag
+          .map(
+            (item) => `
+          <div class="bag-item">
+            <img src="${item.image}" alt="${item.title}" />
+            <div>
+              <div class="bag-item-title">${item.title}</div>
+              <div class="bag-item-price">$${(item.price * item.qty).toFixed(2)}</div>
+            </div>
+            <div class="bag-qty-controls">
+              <button type="button" data-action="dec" data-id="${item.id}" aria-label="Decrease">−</button>
+              <span>${item.qty}</span>
+              <button type="button" data-action="inc" data-id="${item.id}" aria-label="Increase">+</button>
+            </div>
+          </div>
+        `
+          )
+          .join('');
+      }
+
+      bagBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = Number(btn.dataset.id);
+        const item = bag.find((entry) => entry.id === id);
+        if (!item) return;
+
+        if (btn.dataset.action === 'inc') item.qty += 1;
+        if (btn.dataset.action === 'dec') {
+          item.qty -= 1;
+          if (item.qty <= 0) bag = bag.filter((entry) => entry.id !== id);
+        }
+        renderBag();
+      });
+
+      document.getElementById('clearBagBtn').addEventListener('click', () => {
+        bag = [];
+        renderBag();
+        showToast('Order bag cleared');
+      });
+
+      document.getElementById('checkoutBtn').addEventListener('click', () => {
+        if (bag.length === 0) {
+          showToast('Add at least one dish first');
+          return;
+        }
+        const subtotal = bag.reduce((sum, item) => sum + item.price * item.qty, 0);
+        bag = [];
+        renderBag();
+        toggleBag(false);
+        showToast(`Order sent to kitchen · $${subtotal.toFixed(2)}`);
+      });
+
+      /* ========================================================================
+         9. INITIALIZE
+         ======================================================================== */
+      buildTicks();
+      buildNodesAndStrip();
+      renderInspector();
+      renderBag();
+      updateNodeTransforms();
+      requestAnimationFrame(tickOrbit);
+    })();
+  </script>
+</body>
+</html>
